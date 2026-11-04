@@ -108,6 +108,10 @@ Cada cartão mostra a margem e destaca como "apertada" abaixo de 10%. O limiar �
 
 "Aprovada" foi trocado por "Dentro da capacidade da tabela" na interface, e o PDF acrescenta "sujeita à validação do engenheiro". O simulador compara com a tabela; quem aprova a operação é o engenheiro. Termo a confirmar com a Ribas.
 
+## Rascunho e aviso ao sair (tarefa 6) (04/11/2026)
+
+O fluxo e o cenário em edição ficam em um rascunho no sessionStorage: recarregar mantém a etapa e os dados. Fechar a aba com trabalho não salvo pede confirmação do navegador. O rascunho vale só para a aba e não restaura o vínculo com um cenário salvo aberto: depois de recarregar, é preciso reabri-lo para sobrescrevê-lo.
+
 ## Relacionado
 
 - [[⚖️ Regras de Negócio]]

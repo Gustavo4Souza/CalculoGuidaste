@@ -9,6 +9,7 @@ import { TelaInicio } from './components/fluxo/TelaInicio'
 import { TelaProjeto } from './components/fluxo/TelaProjeto'
 import { TelaRelatorio } from './components/fluxo/TelaRelatorio'
 import { TelaVerificacao } from './components/fluxo/TelaVerificacao'
+import { useAvisoAoSair } from './components/fluxo/useAvisoAoSair'
 import { useSincronizarUrl } from './components/fluxo/useSincronizarUrl'
 import { useSituacaoDasEtapas } from './components/fluxo/useSituacaoDasEtapas'
 import { DialogoComparar } from './components/projetos/DialogoComparar'
@@ -42,6 +43,7 @@ const TELAS: Record<Exclude<Etapa, 'simulacao'>, () => ReactNode> = {
  */
 function App() {
   useSincronizarUrl()
+  useAvisoAoSair()
   const etapa = useFluxoStore((s) => s.etapa)
   const situacao = useSituacaoDasEtapas()
   const naSimulacao = etapa === 'simulacao'

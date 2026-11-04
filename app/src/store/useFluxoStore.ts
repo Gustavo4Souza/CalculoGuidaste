@@ -15,6 +15,7 @@ import type { ParametrosDoCenario } from '../types/cenario'
 import type { Orcamento, Projeto } from '../types/projeto'
 import { situacaoDasEtapas, type Etapa } from './etapas'
 import { parametrosIniciais } from './parametrosIniciais'
+import { lerRascunho, salvarRascunho } from './rascunho'
 import { useInterfaceStore } from './useInterfaceStore'
 import { useProjetosStore } from './useProjetosStore'
 import { useSimulacaoStore } from './useSimulacaoStore'
@@ -128,4 +129,23 @@ export function frotaParaSugestao(): ContextoDoGuindaste[] {
   return Object.values(CATALOGO).filter(
     (c) => c.tabelas.principalVarianteA !== undefined || c.tabelas.principalZonaRaio !== undefined,
   )
+}
+
+// Recarregar a página não perde o trabalho: restaura o rascunho desta aba e o mantém atualizado.
+if (typeof sessionStorage !== 'undefined') {
+  const rascunho = lerRascunho(sessionStorage)
+  if (rascunho) {
+    const { cenario, ...fluxo } = rascunho
+    useSimulacaoStore.getState().carregarCenario(cenario)
+    useFluxoStore.setState(fluxo)
+  }
+  const guardar = () => {
+    const { etapa, livre, orcamentoAtivo, raioNecessarioM, configuracaoEscolhida } = useFluxoStore.getState()
+    salvarRascunho(
+      { etapa, livre, orcamentoAtivo, raioNecessarioM, configuracaoEscolhida, cenario: useSimulacaoStore.getState().cenario },
+      sessionStorage,
+    )
+  }
+  useFluxoStore.subscribe(guardar)
+  useSimulacaoStore.subscribe(guardar)
 }

@@ -1019,3 +1019,20 @@ test('Épico 18 — "Adicionar outro cenário" mantém a carga e volta às suges
   await expect(page.getByRole('heading', { name: 'Bem-vindo ao simulador de içamento' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Projetos recentes' })).toContainText('Indústria Gama — Ampliação')
 })
+
+test('recarregar a página mantém a etapa e o que foi digitado', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Novo projeto/ }).click()
+  await page.getByLabel(/^Cliente/).fill('Cliente')
+  await page.getByLabel(/^Obra/).fill('Obra')
+  await page.getByRole('button', { name: /Criar projeto e continuar/ }).click()
+  await page.getByLabel(/^Peso da carga/).fill('9000')
+  await page.getByLabel(/^Raio necessário/).fill('7.5')
+  await page.getByLabel(/^Raio necessário/).blur()
+
+  await page.reload()
+
+  await expect(page).toHaveURL(/#\/carga$/)
+  await expect(page.getByLabel(/^Peso da carga/)).toHaveValue('9000')
+  await expect(page.getByLabel(/^Raio necessário/)).toHaveValue('7.50')
+})
