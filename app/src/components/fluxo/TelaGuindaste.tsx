@@ -7,7 +7,7 @@ import { baseDoPedido, frotaParaSugestao, useFluxoStore } from '../../store/useF
 import { formatarMassa, formatarPercentual, useInterfaceStore } from '../../store/useInterfaceStore'
 import { useSimulacaoStore } from '../../store/useSimulacaoStore'
 import { ROTULO_STATUS_CURTO } from '../projetos/rotulos'
-import { textoDoBotaoDeUso, valorParcial } from './apresentacaoSugestao'
+import { margemDaConfiguracao, ordenarPorMargem, textoDoBotaoDeUso, valorParcial } from './apresentacaoSugestao'
 
 const m = (v: number) => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`
 const graus = (v: number) => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}°`
@@ -15,6 +15,7 @@ const graus = (v: number) => `${v.toLocaleString('pt-BR', { minimumFractionDigit
 function CartaoDaConfiguracao({ s, aoUsar }: { s: SugestaoDeConfiguracao; aoUsar: () => void }) {
   const unidade = useInterfaceStore((st) => st.unidadeMassa)
   const a = s.avaliacao
+  const margem = margemDaConfiguracao(a)
   const nome = `${s.guindasteId} · lança ${m(s.comprimentoLancaM)} · ${rotuloRegiao(s.regiao)}`
   return (
     <article className={`sugestao sugestao--${a.status}`} aria-label={nome}>
@@ -38,6 +39,15 @@ function CartaoDaConfiguracao({ s, aoUsar }: { s: SugestaoDeConfiguracao; aoUsar
             <th scope="row">Utilização</th>
             <td>{a.percentualUtilizacao === null ? '—' : valorParcial(formatarPercentual(a.percentualUtilizacao), a.status)}</td>
           </tr>
+          {margem && (
+            <tr className={margem.apertada ? 'sugestao__margem--apertada' : undefined}>
+              <th scope="row">Margem</th>
+              <td>
+                {formatarPercentual(margem.percentual)}
+                {margem.apertada && ' · apertada'}
+              </td>
+            </tr>
+          )}
           <tr>
             <th scope="row">Ângulo da lança · giro</th>
             <td>
@@ -87,6 +97,7 @@ export function TelaGuindaste() {
   const raio = useFluxoStore((s) => s.raioNecessarioM)
   const escolher = useFluxoStore((s) => s.escolherConfiguracao)
   const [mostrarReprovadas, setMostrarReprovadas] = useState(false)
+  const [ordem, setOrdem] = useState<'padrao' | 'margem'>('padrao')
 
   const resultado = useMemo(() => {
     if (raio === null) return null
@@ -118,11 +129,19 @@ export function TelaGuindaste() {
           <input type="checkbox" checked={mostrarReprovadas} onChange={(e) => setMostrarReprovadas(e.target.checked)} />
           Mostrar reprovadas ({totalReprovadas})
         </label>
+        <label className="campo-simples campo-simples--linha">
+          Ordenar dentro de cada guindaste
+          <select value={ordem} onChange={(e) => setOrdem(e.target.value as 'padrao' | 'margem')}>
+            <option value="padrao">Situação e lança mais curta</option>
+            <option value="margem">Maior margem</option>
+          </select>
+        </label>
       </div>
 
       {porGuindaste.map((id) => {
         const { guindaste } = CATALOGO[id]
-        const lista = resultado.sugestoes.filter((s) => s.guindasteId === id && (mostrarReprovadas || s.avaliacao.status !== 'nok'))
+        const filtradas = resultado.sugestoes.filter((s) => s.guindasteId === id && (mostrarReprovadas || s.avaliacao.status !== 'nok'))
+        const lista = ordem === 'margem' ? ordenarPorMargem(filtradas) : filtradas
         const fora = foraDeAlcance(id)
         return (
           <section key={id} className="tela__cartao" aria-label={guindaste.nome}>

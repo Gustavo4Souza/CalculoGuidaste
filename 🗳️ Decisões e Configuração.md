@@ -100,6 +100,10 @@ A massa da lingada começa vazia (`null`) e, assim, resulta em `sem_dado`. O `0`
 
 Comprimento, largura e altura da carga e altura da lingada começam vazios. Altura da carga e da lingada são exigidas porque definem o cabo pendurado; comprimento e largura não bloqueiam, pois só servem ao desenho, que usa 1 m como marcador visual.
 
+## Margem nas configurações da etapa Guindaste (tarefa 4) (04/11/2026)
+
+Cada cartão mostra a margem e destaca como "apertada" abaixo de 10%. O limiar é apenas um alerta visual, ainda não validado pela Ribas, e não muda o status. A ordenação por margem vale dentro de cada guindaste, preservando o menor guindaste primeiro (RF15).
+
 ## Relacionado
 
 - [[⚖️ Regras de Negócio]]

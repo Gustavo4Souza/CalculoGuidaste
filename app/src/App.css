@@ -1890,6 +1890,16 @@ label.checkbox--desabilitado {
   font-size: 11.5px;
   color: var(--text-fraco);
 }
+.sugestao__margem--apertada th,
+.sugestao__margem--apertada td {
+  color: #8a4b00;
+  font-weight: 600;
+}
+.campo-simples--linha {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
 .sugestao .comando {
   justify-content: center;
 }
