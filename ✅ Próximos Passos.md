@@ -60,6 +60,7 @@ aliases:
 - [x] Margem nas configurações da etapa Guindaste (tarefa 4) — 04/11/2026
 - [x] Status sem soar como aval técnico (tarefa 5) — 04/11/2026
 - [x] Rascunho e aviso ao sair (tarefa 6) — 04/11/2026
+- [x] Formato brasileiro nos campos numéricos (tarefa 7) — 04/11/2026
 
 ## Relacionado
 

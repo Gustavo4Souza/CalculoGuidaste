@@ -44,6 +44,7 @@ Uma linha por marco, da mais recente para a mais antiga.
 - **04/11/2026** — Tarefa 4: margem nos cartões e ordenação por maior margem.
 - **04/11/2026** — Tarefa 5: novos nomes de status na interface e no PDF.
 - **04/11/2026** — Tarefa 6: rascunho da sessão, etapa mantida ao recarregar e aviso ao sair.
+- **04/11/2026** — Tarefa 7: campos numéricos mostram vírgula decimal e aceitam vírgula, ponto e milhar com vírgula.
 
 ## Relacionado
 

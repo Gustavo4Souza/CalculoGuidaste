@@ -201,7 +201,7 @@ async function preencher(page: Pagina, no: string, rotulo: string, valor: string
 /** Lê o valor de um campo do PropertyManager do nó. */
 async function ler(page: Pagina, no: string, rotulo: string): Promise<number> {
   await editar(page, no)
-  return Number(await campo(page, rotulo).inputValue())
+  return Number((await campo(page, rotulo).inputValue()).replace(',', '.'))
 }
 
 const LANCA = 'Comprimento da lança (m)'
@@ -309,7 +309,7 @@ test('Task 4.2 — digitar no campo "Raio de trabalho" tecla por tecla não refo
 
   // Ao perder o foco, o campo resincroniza com o raio real (2 casas decimais).
   await campoRaio.blur()
-  await expect(campoRaio).toHaveValue('8.50')
+  await expect(campoRaio).toHaveValue('8,50')
 })
 
 test('toggle de JIB (RF12) aparece só para o MD-300L e calcula contra a tabela de JIB', async ({ page }) => {
@@ -626,7 +626,7 @@ test('Épico 13 — arrastar o pé de uma sapata muda só a extensão dela (e ca
 
   const extensao = await ler(page, 'Sapatas', 'Sapata dianteira esquerda (m)')
   expect(Math.abs(extensao - 2.0)).toBeLessThan(0.2)
-  await expect(campo(page, 'Sapata dianteira direita (m)')).toHaveValue('3.25')
+  await expect(campo(page, 'Sapata dianteira direita (m)')).toHaveValue('3,25')
   await expect(page.locator('.status-chip--semdado')).toContainText('Sapata dianteira esquerda')
 })
 
@@ -1034,5 +1034,5 @@ test('recarregar a página mantém a etapa e o que foi digitado', async ({ page 
 
   await expect(page).toHaveURL(/#\/carga$/)
   await expect(page.getByLabel(/^Peso da carga/)).toHaveValue('9000')
-  await expect(page.getByLabel(/^Raio necessário/)).toHaveValue('7.50')
+  await expect(page.getByLabel(/^Raio necessário/)).toHaveValue('7,50')
 })

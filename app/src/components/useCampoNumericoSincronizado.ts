@@ -1,3 +1,4 @@
+import { formatarCampo, lerNumero } from './campoNumerico'
 import type { ChangeEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -20,13 +21,13 @@ export function useCampoNumericoSincronizado(
   /** Épico 11 — presente → apagar o campo confirma "sem valor" (null) em vez de ser ignorado. */
   aoLimpar?: () => void,
 ) {
-  const formatar = (v: number | null) => (v === null ? '' : v.toFixed(casasDecimais))
+  const formatar = (v: number | null) => formatarCampo(v, casasDecimais)
   const [texto, setTexto] = useState(formatar(valorExterno))
   const focado = useRef(false)
 
   useEffect(() => {
     if (!focado.current) {
-      setTexto(valorExterno === null ? '' : valorExterno.toFixed(casasDecimais))
+      setTexto(formatarCampo(valorExterno, casasDecimais))
     }
   }, [valorExterno, casasDecimais])
 
@@ -55,9 +56,8 @@ export function useCampoNumericoSincronizado(
         aoLimpar?.()
         return
       }
-      // Aceita vírgula decimal (padrão brasileiro) além de ponto.
-      const v = Number(e.target.value.replace(',', '.'))
-      if (!Number.isNaN(v)) aoConfirmar(v)
+      const v = lerNumero(e.target.value)
+      if (v !== null) aoConfirmar(v)
     },
   }
 }
