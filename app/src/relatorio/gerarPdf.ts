@@ -202,7 +202,7 @@ function capituloDoCenario(ctx: Contexto, c: ModeloCenario, img: ImagensDoCenari
   titulo(ctx, 'Verificações')
   tabela(ctx, {
     cabecalho: ['Verificação', 'Resultado', 'Detalhe'],
-    corpo: c.verificacoes.map((v) => [v.descricao, v.aprovada ? 'Aprovada' : 'REPROVADA', v.detalhe]),
+    corpo: c.verificacoes.map((v) => [v.descricao, v.aprovada ? 'Atende' : 'NÃO ATENDE', v.detalhe]),
     larguras: [80, 22],
   })
 

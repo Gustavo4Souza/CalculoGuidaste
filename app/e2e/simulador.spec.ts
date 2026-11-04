@@ -232,7 +232,7 @@ test('carrega a tela de simulação e calcula a capacidade para uma configuraç�
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
   await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
   await preencher(page, 'Carga', 'Altura da carga (m)', '1')
-  await expect(page.locator('.status-chip--good')).toContainText('Operação aprovada')
+  await expect(page.locator('.status-chip--good')).toContainText('Dentro da capacidade da tabela')
 })
 
 test('Épico 17 — o veredito leva ao nó que corrige a pendência, e ✖ desfaz a edição', async ({ page }) => {
@@ -276,11 +276,11 @@ test('indicador visual de status (Task 4.1 / RF03) muda entre dentro do limite e
   await preencher(page, 'Carga', 'Altura da carga (m)', '1')
 
   await preencher(page, 'Carga', 'Peso da carga (kg)', '15000')
-  await expect(page.locator('.status-chip--good')).toContainText('Operação aprovada')
+  await expect(page.locator('.status-chip--good')).toContainText('Dentro da capacidade da tabela')
   await expect(page.locator('.status-chip--good')).toContainText('Utilização de 75,0%')
 
   await preencher(page, 'Limites e operação', 'Limite de utilização (%)', '70')
-  await expect(page.locator('.status-chip--warning')).toContainText('Aprovada com atenção')
+  await expect(page.locator('.status-chip--warning')).toContainText('Dentro da capacidade, com atenção')
   await expect(page.locator('.status-chip--warning')).toContainText('acima do limite de 70%')
 
   await preencher(page, 'Carga', 'Peso da carga (kg)', '25000')
@@ -718,7 +718,7 @@ test('Épico 15 — salvar, alterar, salvar como novo, recarregar a página, rea
   await gerenciador.getByRole('button', { name: /Indústria Alfa/ }).click()
   await gerenciador.getByRole('button', { name: 'Orçamento A' }).click()
   const linhaFrontal = gerenciador.getByRole('row', { name: /Frontal 17,70 m/ })
-  await expect(linhaFrontal).toContainText('Aprovada')
+  await expect(linhaFrontal).toContainText('Dentro da tabela')
   await linhaFrontal.getByRole('button', { name: 'Abrir' }).click()
 
   // Reaberto exatamente como foi salvo: giro 0°, 6.000 kg, 7.500 kg de capacidade (frontal, ponto exato).
@@ -912,7 +912,7 @@ test('Épico 18 — fluxo completo: Início → Projeto → Carga → Guindaste 
   await expect(secoes.nth(1)).toContainText('MD-300L')
   const md1770 = page.getByRole('article', { name: 'MD-300L · lança 17,70 m · área frontal' })
   await expect(md1770).toContainText('10.800 kg')
-  await expect(md1770).toContainText('Aprovada')
+  await expect(md1770).toContainText('Dentro da tabela')
   // TM-130: a ficha não traz o nº de pernas → "não validada", com o motivo (regra de ouro).
   await expect(page.getByRole('article', { name: 'TM-130 · lança 12,40 m · Zona I', exact: true })).toContainText('Nº de pernas do cabo não informado')
   await md1770.getByRole('button', { name: /^Usar / }).click()
@@ -920,7 +920,7 @@ test('Épico 18 — fluxo completo: Início → Projeto → Carga → Guindaste 
   // ④ Simulação: a configuração escolhida, com a carga da etapa ②.
   await expect(page).toHaveURL(/#\/simulacao$/)
   await expect(page.locator('.resultado .capacidade')).toHaveText('10.800 kg')
-  await expect(page.locator('.status-chip--good')).toContainText('Operação aprovada')
+  await expect(page.locator('.status-chip--good')).toContainText('Dentro da capacidade da tabela')
   expect(await ler(page, 'Lança', RAIO)).toBeCloseTo(7, 2)
 
   // ⑤ Verificação: salvar no orçamento libera o relatório.
@@ -930,7 +930,7 @@ test('Épico 18 — fluxo completo: Início → Projeto → Carga → Guindaste 
   await page.getByLabel('Nome do cenário').fill('Frontal 17,70 m')
   await page.getByRole('button', { name: /Salvar no orçamento/ }).click()
   await expect(page.getByTestId('cenario-salvo')).toContainText('Frontal 17,70 m')
-  await expect(page.getByRole('region', { name: 'Cenários do orçamento' })).toContainText('Aprovada')
+  await expect(page.getByRole('region', { name: 'Cenários do orçamento' })).toContainText('Dentro da tabela')
 
   // O Voltar do navegador percorre as etapas (a URL acompanha a etapa).
   await page.goBack()
@@ -942,7 +942,7 @@ test('Épico 18 — fluxo completo: Início → Projeto → Carga → Guindaste 
   await page.getByRole('button', { name: /Ir para o relatório/ }).click()
   await expect(page).toHaveURL(/#\/relatorio$/)
   const previa = page.getByRole('region', { name: 'Prévia do relatório' })
-  await expect(previa).toContainText('OPERAÇÃO APROVADA')
+  await expect(previa).toContainText('DENTRO DA CAPACIDADE')
   await expect(previa).toContainText('Indústria Alfa')
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Gerar PDF/ }).click()])
   expect(download.suggestedFilename()).toMatch(/^relatorio-frontal-17-70-m-\d{4}-\d{2}-\d{2}\.pdf$/)

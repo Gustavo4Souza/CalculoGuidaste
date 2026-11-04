@@ -76,8 +76,8 @@ export const TARJA_NAO_VALIDADA =
   '(ver "Por que não há dado do fabricante") sejam completados e o cálculo refeito.'
 
 export const ROTULO_STATUS: Record<StatusDoCenario, string> = {
-  ok: 'OPERAÇÃO APROVADA — dentro do limite',
-  atencao: 'APROVADA COM ATENÇÃO — acima do limite definido pelo engenheiro',
+  ok: 'DENTRO DA CAPACIDADE — sujeita à validação do engenheiro',
+  atencao: 'DENTRO DA CAPACIDADE, COM ATENÇÃO — acima do limite definido pelo engenheiro',
   nok: 'OPERAÇÃO REPROVADA',
   sem_dado: 'OPERAÇÃO NÃO VALIDADA — sem dado do fabricante',
 }

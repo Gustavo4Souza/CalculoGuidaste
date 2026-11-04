@@ -1713,6 +1713,8 @@ label.checkbox--desabilitado {
 .tela__barra {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 20px;
 }
 .tela--duas-colunas .tela__corpo {
   display: grid;

@@ -104,6 +104,10 @@ Comprimento, largura e altura da carga e altura da lingada começam vazios. Altu
 
 Cada cartão mostra a margem e destaca como "apertada" abaixo de 10%. O limiar é apenas um alerta visual, ainda não validado pela Ribas, e não muda o status. A ordenação por margem vale dentro de cada guindaste, preservando o menor guindaste primeiro (RF15).
 
+## Status sem soar como aval técnico (tarefa 5) (04/11/2026)
+
+"Aprovada" foi trocado por "Dentro da capacidade da tabela" na interface, e o PDF acrescenta "sujeita à validação do engenheiro". O simulador compara com a tabela; quem aprova a operação é o engenheiro. Termo a confirmar com a Ribas.
+
 ## Relacionado
 
 - [[⚖️ Regras de Negócio]]

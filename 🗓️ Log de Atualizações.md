@@ -42,6 +42,7 @@ Uma linha por marco, da mais recente para a mais antiga.
 - **04/11/2026** — Tarefa 2: medidas da carga e da lingada sem valor presumido. 183 unitários + 26 e2e.
 - **04/11/2026** — Tarefa 3: somatório e utilização marcados como parciais e botão "Completar dados" quando falta dado.
 - **04/11/2026** — Tarefa 4: margem nos cartões e ordenação por maior margem.
+- **04/11/2026** — Tarefa 5: novos nomes de status na interface e no PDF.
 
 ## Relacionado
 
