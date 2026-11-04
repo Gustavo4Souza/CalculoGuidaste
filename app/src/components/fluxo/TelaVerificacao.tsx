@@ -170,6 +170,7 @@ export function TelaVerificacao() {
           >
             Ir para o relatório <ChevronRight size={14} aria-hidden="true" />
           </button>
+          {!aberto && <p className="tela__pendencia">Salve o cenário para emitir o relatório.</p>}
         </aside>
       </div>
     </div>

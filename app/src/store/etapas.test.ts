@@ -1,3 +1,4 @@
+import { camposFaltandoNoProjeto, dadosFaltandoNoPedido } from './etapas'
 import { describe, expect, it } from 'vitest'
 import { CATALOGO } from '../data/catalogo'
 import { situacaoDasEtapas, type EstadoDoFluxo } from './etapas'
@@ -46,5 +47,22 @@ describe('situacaoDasEtapas', () => {
     const s = situacaoDasEtapas({ ...vazio, livre: true }, cenario())
     expect(s.carga.liberada && s.simulacao.liberada && s.verificacao.liberada).toBe(true)
     expect(s.relatorio.liberada).toBe(false)
+  })
+})
+
+describe('o que falta preencher', () => {
+  it('lista os obrigatórios vazios do projeto, sem contar espaços', () => {
+    expect(camposFaltandoNoProjeto({ cliente: ' ', obra: 'Obra', nomeOrcamento: '' })).toEqual(['Cliente', 'Nome do orçamento'])
+    expect(camposFaltandoNoProjeto({ cliente: 'A', obra: 'B', nomeOrcamento: 'C' })).toEqual([])
+  })
+
+  it('lista os dados do pedido que deixariam as configurações sem validação', () => {
+    const p = parametrosIniciais(CATALOGO['MD-300L'])
+    expect(dadosFaltandoNoPedido(p)).toEqual(['altura da carga', 'massa da lingada', 'altura da lingada', 'massa linear do cabo'])
+    p.carga.alturaM = 1
+    p.acessorios.massaLingadaKg = 0
+    p.acessorios.alturaLingadaM = 1
+    p.cabo.massaSobrescritaKg = 10
+    expect(dadosFaltandoNoPedido(p)).toEqual([])
   })
 })

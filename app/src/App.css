@@ -330,6 +330,11 @@
   border-color: var(--accent);
   color: var(--accent-texto);
 }
+.comando--destaque:disabled {
+  background: #e3e6ea;
+  border-color: #cfd4da;
+  color: #66707a;
+}
 .comando--destaque:hover:not(:disabled) {
   background: #0857ad;
   border-color: #0857ad;

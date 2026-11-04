@@ -62,6 +62,7 @@ aliases:
 - [x] Rascunho e aviso ao sair (tarefa 6) — 04/11/2026
 - [x] Formato brasileiro nos campos numéricos (tarefa 7) — 04/11/2026
 - [x] Erro visível em valor inválido (tarefa 8) — 04/11/2026
+- [x] Motivo dos botões desabilitados (tarefa 9) — 04/11/2026
 
 ## Relacionado
 

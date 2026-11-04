@@ -46,6 +46,7 @@ Uma linha por marco, da mais recente para a mais antiga.
 - **04/11/2026** — Tarefa 6: rascunho da sessão, etapa mantida ao recarregar e aviso ao sair.
 - **04/11/2026** — Tarefa 7: campos numéricos mostram vírgula decimal e aceitam vírgula, ponto e milhar com vírgula.
 - **04/11/2026** — Tarefa 8: validação visível nos campos numéricos.
+- **04/11/2026** — Tarefa 9: pendências visíveis nas etapas Projeto, Carga e Verificação; botão principal desabilitado agora parece desabilitado.
 
 ## Relacionado
 

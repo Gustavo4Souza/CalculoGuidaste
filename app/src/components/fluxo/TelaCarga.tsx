@@ -1,3 +1,4 @@
+import { dadosFaltandoNoPedido } from '../../store/etapas'
 import { ChevronRight } from 'lucide-react'
 import { useFluxoStore } from '../../store/useFluxoStore'
 import { formatarMassa, useInterfaceStore } from '../../store/useInterfaceStore'
@@ -21,6 +22,7 @@ export function TelaCarga() {
   const unidade = useInterfaceStore((s) => s.unidadeMassa)
   const situacao = useSituacaoDasEtapas()
   const { carga, acessorios } = cenario
+  const faltando = dadosFaltandoNoPedido(cenario)
   const preliminar = carga.pesoKg + (acessorios.massaLingadaKg ?? 0) + (acessorios.usaBalancim ? acessorios.massaBalancimKg : 0)
 
   return (
@@ -199,6 +201,9 @@ export function TelaCarga() {
             Ver guindastes viáveis <ChevronRight size={14} aria-hidden="true" />
           </button>
           {!situacao.guindaste.liberada && <p className="tela__pendencia">{situacao.guindaste.motivo}</p>}
+          {faltando.length > 0 && (
+            <p className="tela__pendencia">Sem {faltando.join(', ')}, as configurações aparecem como "Não validada".</p>
+          )}
         </aside>
       </div>
     </div>

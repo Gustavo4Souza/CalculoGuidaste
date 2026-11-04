@@ -1,3 +1,4 @@
+import { camposFaltandoNoProjeto } from '../../store/etapas'
 import { ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useFluxoStore } from '../../store/useFluxoStore'
@@ -60,6 +61,7 @@ export function TelaProjeto() {
   }, [orcamentoId, selecionarOrcamento])
 
   const projeto = projetos.find((p) => p.id === projetoId) ?? null
+  const faltandoNoProjeto = camposFaltandoNoProjeto({ cliente: novo.cliente, obra: novo.obra, nomeOrcamento })
   const novoValido = novo.cliente.trim() !== '' && novo.obra.trim() !== '' && nomeOrcamento.trim() !== ''
   const existenteValido = projeto !== null && (orcamentoId !== NOVO || nomeOrcamento.trim() !== '')
 
@@ -198,6 +200,10 @@ export function TelaProjeto() {
         </section>
       )}
 
+      {modo === 'novo' && faltandoNoProjeto.length > 0 && (
+        <p className="tela__pendencia">Para continuar, preencha: {faltandoNoProjeto.join(', ')}.</p>
+      )}
+      {modo === 'existente' && !existenteValido && <p className="tela__pendencia">Para continuar, escolha o projeto e o orçamento.</p>}
       <div className="tela__acoes">
         <button
           type="submit"

@@ -61,3 +61,19 @@ export function situacaoDasEtapas(f: EstadoDoFluxo, cenario: ParametrosDoCenario
     relatorio,
   }
 }
+
+/** Obrigatórios vazios do projeto novo, pelos nomes que aparecem na tela. */
+export function camposFaltandoNoProjeto(d: { cliente: string; obra: string; nomeOrcamento: string }): string[] {
+  const campos: [string, string][] = [['Cliente', d.cliente], ['Obra', d.obra], ['Nome do orçamento', d.nomeOrcamento]]
+  return campos.filter(([, valor]) => valor.trim() === '').map(([nome]) => nome)
+}
+
+/** O que falta na etapa Carga para o motor conseguir validar as configurações (não bloqueia o avanço). */
+export function dadosFaltandoNoPedido(c: ParametrosDoCenario): string[] {
+  const faltam: string[] = []
+  if (c.carga.alturaM === null) faltam.push('altura da carga')
+  if (c.acessorios.massaLingadaKg === null) faltam.push('massa da lingada')
+  if (c.acessorios.alturaLingadaM === null) faltam.push('altura da lingada')
+  if (c.cabo.massaLinearKgM === null && c.cabo.massaSobrescritaKg === null) faltam.push('massa linear do cabo')
+  return faltam
+}
