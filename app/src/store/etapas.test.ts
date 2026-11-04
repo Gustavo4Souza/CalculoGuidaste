@@ -1,4 +1,4 @@
-import { camposFaltandoNoProjeto, dadosFaltandoNoPedido } from './etapas'
+import { camposFaltandoNoProjeto, dadosFaltandoNoPedido, tituloDaEtapa } from './etapas'
 import { describe, expect, it } from 'vitest'
 import { CATALOGO } from '../data/catalogo'
 import { situacaoDasEtapas, type EstadoDoFluxo } from './etapas'
@@ -64,5 +64,12 @@ describe('o que falta preencher', () => {
     p.acessorios.alturaLingadaM = 1
     p.cabo.massaSobrescritaKg = 10
     expect(dadosFaltandoNoPedido(p)).toEqual([])
+  })
+})
+
+describe('tituloDaEtapa', () => {
+  it('a aba do navegador diz em que etapa o usuário está', () => {
+    expect(tituloDaEtapa('carga')).toBe('2. Carga — Guindastes Ribas')
+    expect(tituloDaEtapa('inicio')).toBe('Início — Guindastes Ribas')
   })
 })

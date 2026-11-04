@@ -1046,4 +1046,15 @@ test('valor fora da faixa é explicado e não muda o cenário', async ({ page })
   await expect(page.getByRole('alert').filter({ hasText: 'O valor mínimo é 0.' })).toBeVisible()
   await peso.blur()
   await expect(peso).toHaveValue('6000')
+})
+
+test('trocar de etapa leva o foco ao título e atualiza a aba; o primeiro Tab oferece pular a navegação', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle('Início — Guindastes Ribas')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Pular para o conteúdo' })).toBeFocused()
+
+  await page.getByRole('button', { name: /^Novo projeto/ }).click()
+  await expect(page).toHaveTitle('1. Projeto — Guindastes Ribas')
+  await expect(page.getByRole('heading', { name: 'Projeto', level: 2 })).toBeFocused()
 })

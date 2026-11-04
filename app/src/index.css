@@ -103,6 +103,23 @@ select {
   color: inherit;
 }
 
+.pular-para-conteudo {
+  position: fixed;
+  top: 4px;
+  left: 4px;
+  z-index: 1000;
+  padding: 6px 12px;
+  background: #fff;
+  border: 2px solid var(--accent);
+  transform: translateY(-200%);
+}
+.pular-para-conteudo:focus {
+  transform: none;
+}
+main:focus {
+  outline: none;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;

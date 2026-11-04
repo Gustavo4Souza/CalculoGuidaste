@@ -77,3 +77,8 @@ export function dadosFaltandoNoPedido(c: ParametrosDoCenario): string[] {
   if (c.cabo.massaLinearKgM === null && c.cabo.massaSobrescritaKg === null) faltam.push('massa linear do cabo')
   return faltam
 }
+
+export function tituloDaEtapa(etapa: Etapa): string {
+  const numerada = ETAPAS_NUMERADAS.find((e) => e.id === etapa)
+  return `${numerada ? `${numerada.numero}. ${numerada.rotulo}` : 'Início'} — Guindastes Ribas`
+}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import './App.css'
 import { BarraDeStatus } from './components/BarraDeStatus'
 import { DialogoBuscaReversa } from './components/DialogoBuscaReversa'
@@ -10,6 +10,7 @@ import { TelaProjeto } from './components/fluxo/TelaProjeto'
 import { TelaRelatorio } from './components/fluxo/TelaRelatorio'
 import { TelaVerificacao } from './components/fluxo/TelaVerificacao'
 import { useAvisoAoSair } from './components/fluxo/useAvisoAoSair'
+import { useFocoNaEtapa } from './components/fluxo/useFocoNaEtapa'
 import { useSincronizarUrl } from './components/fluxo/useSincronizarUrl'
 import { useSituacaoDasEtapas } from './components/fluxo/useSituacaoDasEtapas'
 import { DialogoComparar } from './components/projetos/DialogoComparar'
@@ -41,18 +42,28 @@ const TELAS: Record<Exclude<Etapa, 'simulacao'>, () => ReactNode> = {
  * etapas: a cena precisa existir para o relatório capturar as vistas, e a
  * câmera fica onde o engenheiro a deixou — como um documento aberto.
  */
+/** O hash guarda a etapa: o link não pode trocá-lo, só levar o foco. */
+function pularParaConteudo(e: MouseEvent) {
+  e.preventDefault()
+  document.getElementById('conteudo')?.focus()
+}
+
 function App() {
   useSincronizarUrl()
   useAvisoAoSair()
+  useFocoNaEtapa()
   const etapa = useFluxoStore((s) => s.etapa)
   const situacao = useSituacaoDasEtapas()
   const naSimulacao = etapa === 'simulacao'
 
   return (
     <div className="app">
+      <a className="pular-para-conteudo" href="#conteudo" onClick={pularParaConteudo}>
+        Pular para o conteúdo
+      </a>
       <BarraDeTitulo />
       {etapa !== 'inicio' && <BarraDeEtapas />}
-      <main className="app-main">
+      <main className="app-main" id="conteudo" tabIndex={-1}>
         {situacao.simulacao.liberada && (
           <div
             className={`area-simulacao ${naSimulacao ? '' : 'area-simulacao--oculta'}`}
