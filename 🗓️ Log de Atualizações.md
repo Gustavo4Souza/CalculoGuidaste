@@ -48,6 +48,7 @@ Uma linha por marco, da mais recente para a mais antiga.
 - **04/11/2026** — Tarefa 8: validação visível nos campos numéricos.
 - **04/11/2026** — Tarefa 9: pendências visíveis nas etapas Projeto, Carga e Verificação; botão principal desabilitado agora parece desabilitado.
 - **04/11/2026** — Tarefa 10: foco no título da etapa, título da aba por etapa e link para pular a navegação.
+- **04/11/2026** — Tarefa 11: trama em X nas posições NOK e resumo em texto do mapa na legenda.
 
 ## Relacionado
 

@@ -74,26 +74,54 @@ function criarHachura(): CanvasTexture {
   return t
 }
 
+/** Trama em X sobre o NOK: a posição reprovada se distingue mesmo sem enxergar verde e vermelho. */
+function criarCruzado(): CanvasTexture {
+  const tamanho = 32
+  const canvas = document.createElement('canvas')
+  canvas.width = tamanho
+  canvas.height = tamanho
+  const c = canvas.getContext('2d')!
+  c.strokeStyle = 'rgba(70,0,0,0.75)'
+  c.lineWidth = 2.5
+  c.beginPath()
+  c.moveTo(0, 0)
+  c.lineTo(tamanho, tamanho)
+  c.moveTo(tamanho, 0)
+  c.lineTo(0, tamanho)
+  c.stroke()
+  const t = new CanvasTexture(canvas)
+  t.wrapS = RepeatWrapping
+  t.wrapT = RepeatWrapping
+  return t
+}
+
 /**
  * Mapa da área de operação desenhado no chão (Épico 14, RF22): verde (OK),
- * âmbar (acima do limite do engenheiro), vermelho (NOK) e cinza hachurado
+ * âmbar (acima do limite do engenheiro), vermelho com trama em X (NOK) e cinza hachurado
  * (sem dado do fabricante). O que a lança atual não alcança fica sem cor.
  * O mapa vem pronto do motor (engine/mapaAreaOperacao.ts).
  */
 export function MapaNoChao({ mapa }: { mapa: MapaAreaOperacao }) {
   const geometriaCores = useMemo(() => montarGeometria(mapa, (s) => s in CORES_MAPA, true), [mapa])
   const geometriaSemDado = useMemo(() => montarGeometria(mapa, (s) => s === 'sem_dado', false), [mapa])
+  const geometriaNok = useMemo(() => montarGeometria(mapa, (s) => s === 'nok', false), [mapa])
   const hachura = useMemo(criarHachura, [])
+  const cruzado = useMemo(criarCruzado, [])
 
   // Libera a memória de GPU das geometrias antigas a cada recálculo.
   useEffect(() => () => geometriaCores.dispose(), [geometriaCores])
   useEffect(() => () => geometriaSemDado.dispose(), [geometriaSemDado])
+  useEffect(() => () => geometriaNok.dispose(), [geometriaNok])
   useEffect(() => () => hachura.dispose(), [hachura])
+  useEffect(() => () => cruzado.dispose(), [cruzado])
 
   return (
     <group renderOrder={-1}>
       <mesh geometry={geometriaCores}>
         <meshBasicMaterial vertexColors transparent opacity={0.38} depthWrite={false} side={2} />
+      </mesh>
+      <mesh geometry={geometriaNok}>
+        <meshBasicMaterial map={cruzado} transparent depthWrite={false} side={2} />
       </mesh>
       <mesh geometry={geometriaSemDado}>
         <meshBasicMaterial map={hachura} transparent depthWrite={false} side={2} />

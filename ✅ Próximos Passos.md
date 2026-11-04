@@ -64,6 +64,7 @@ aliases:
 - [x] Erro visível em valor inválido (tarefa 8) — 04/11/2026
 - [x] Motivo dos botões desabilitados (tarefa 9) — 04/11/2026
 - [x] Foco, título e atalho de teclado (tarefa 10) — 04/11/2026
+- [x] Mapa sem depender só de cor (tarefa 11) — 04/11/2026
 
 ## Relacionado
 

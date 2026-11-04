@@ -1,4 +1,4 @@
-import type { MapaAreaOperacao } from '../../engine/mapaAreaOperacao'
+import { resumoDoMapa, type MapaAreaOperacao } from '../../engine/mapaAreaOperacao'
 import { CORES_MAPA } from './MapaNoChao'
 
 const ITENS = [
@@ -20,7 +20,7 @@ export function LegendaMapa({ mapa }: { mapa: MapaAreaOperacao }) {
       {ITENS.map((item) => (
         <div key={item.status} className="legenda-mapa__item" data-status={item.status}>
           <span
-            className={`legenda-mapa__amostra ${item.status === 'sem_dado' ? 'legenda-mapa__amostra--hachura' : ''}`}
+            className={`legenda-mapa__amostra ${item.status === 'sem_dado' ? 'legenda-mapa__amostra--hachura' : ''} ${item.status === 'nok' ? 'legenda-mapa__amostra--cruzada' : ''}`}
             style={item.status === 'sem_dado' ? undefined : { background: CORES_MAPA[item.status] }}
           />
           <span>{item.rotulo}</span>
@@ -32,6 +32,11 @@ export function LegendaMapa({ mapa }: { mapa: MapaAreaOperacao }) {
       {alcancaveis > 0 && mapa.contagem.ok + mapa.contagem.atencao + mapa.contagem.nok === 0 && (
         <div className="legenda-mapa__aviso">
           Nenhuma posição validada: falta algum dado do cenário ou da tabela — veja os motivos no painel de resultado.
+        </div>
+      )}
+      {mapa.contagem.ok + mapa.contagem.atencao + mapa.contagem.nok > 0 && (
+        <div className="legenda-mapa__resumo" data-testid="resumo-mapa">
+          {resumoDoMapa(mapa)}
         </div>
       )}
       <div className="legenda-mapa__nota">

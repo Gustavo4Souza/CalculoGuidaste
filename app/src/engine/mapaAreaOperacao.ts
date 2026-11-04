@@ -115,3 +115,20 @@ export function statusNoPonto(mapa: MapaAreaOperacao, giroGraus: number, raioM: 
   const j = mapa.raios.reduce((m, r, k) => (Math.abs(r - raioM) < Math.abs(mapa.raios[m] - raioM) ? k : m), 0)
   return mapa.nos[i][j]
 }
+
+/** Resumo em texto do mapa: o mesmo resultado sem depender de enxergar as cores. Só lê as células do motor. */
+export function resumoDoMapa(mapa: MapaAreaOperacao): string {
+  const nenhum = 'Nenhum raio fica dentro da tabela em todo o giro.'
+  const colunas = mapa.raios.length - 1
+  const coluna = (j: number) => mapa.celulas.map((linha) => linha[j])
+  const atende = (s: StatusNoMapa) => s === 'ok' || s === 'atencao'
+  // Raios muito curtos podem não ter tabela nem alcance: a faixa começa no primeiro raio com resultado.
+  let inicio = 0
+  while (inicio < colunas && !coluna(inicio).some((s) => atende(s) || s === 'nok')) inicio++
+  let fim = inicio
+  while (fim < colunas && coluna(fim).every(atende)) fim++
+  if (fim === inicio) return nenhum
+  const m = (v: number) => v.toLocaleString('pt-BR')
+  const faixa = mapa.raios[inicio] > 0 ? `entre ${m(mapa.raios[inicio])} e ${m(mapa.raios[fim])} m` : `até ${m(mapa.raios[fim])} m`
+  return `Dentro da tabela em todo o giro ${faixa} de raio.`
+}

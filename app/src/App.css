@@ -1255,6 +1255,16 @@ label.checkbox--desabilitado {
   font-family: var(--mono);
   color: var(--text-fraco);
 }
+.legenda-mapa__resumo {
+  font-size: 12px;
+  font-weight: 600;
+}
+.legenda-mapa__amostra--cruzada {
+  background-image:
+    linear-gradient(45deg, transparent 44%, rgba(70, 0, 0, 0.75) 44%, rgba(70, 0, 0, 0.75) 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, rgba(70, 0, 0, 0.75) 44%, rgba(70, 0, 0, 0.75) 56%, transparent 56%);
+  background-size: 6px 6px;
+}
 .legenda-mapa__nota {
   margin-top: 4px;
   color: var(--text-fraco);

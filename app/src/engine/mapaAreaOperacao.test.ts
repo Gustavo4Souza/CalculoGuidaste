@@ -3,7 +3,7 @@ import { CATALOGO } from '../data/catalogo'
 import { parametrosIniciais } from '../store/parametrosIniciais'
 import type { ParametrosDoCenario } from '../types/cenario'
 import { avaliarCenario } from './avaliarCenario'
-import { calcularMapaAreaOperacao, statusNoPonto } from './mapaAreaOperacao'
+import { calcularMapaAreaOperacao, statusNoPonto, resumoDoMapa, type StatusNoMapa } from './mapaAreaOperacao'
 
 const MD = CATALOGO['MD-300L']
 const TM = CATALOGO['TM-130']
@@ -98,5 +98,27 @@ describe('calcularMapaAreaOperacao — mesma função do motor, valores reais (R
     const ms = performance.now() - t0
     expect(m.nos.length * m.raios.length).toBeGreaterThan(4000)
     expect(ms).toBeLessThan(1500)
+  })
+})
+
+describe('resumoDoMapa', () => {
+  const mapa = (celulas: StatusNoMapa[][]) => ({
+    giros: [0, 5, 10],
+    raios: [0, 5, 10],
+    nos: [],
+    celulas,
+    contagem: { ok: 0, atencao: 0, nok: 0, sem_dado: 0, fora_de_alcance: 0 },
+  })
+
+  it('descreve em texto até que raio todas as posições do giro estão dentro da tabela', () => {
+    expect(resumoDoMapa(mapa([['ok', 'nok'], ['ok', 'ok']]))).toBe('Dentro da tabela em todo o giro até 5 m de raio.')
+  })
+
+  it('avisa quando nenhum raio atende em todo o giro', () => {
+    expect(resumoDoMapa(mapa([['nok', 'ok'], ['ok', 'ok']]))).toBe('Nenhum raio fica dentro da tabela em todo o giro.')
+  })
+
+  it('não conta como atendido o que a lança não alcança', () => {
+    expect(resumoDoMapa(mapa([['ok', 'fora_de_alcance'], ['ok', 'fora_de_alcance']]))).toBe('Dentro da tabela em todo o giro até 5 m de raio.')
   })
 })
