@@ -24,6 +24,8 @@ const orcamento: Orcamento = { id: 'o1', projetoId: 'p1', nome: 'Orçamento A', 
 function parametros(alterar?: (p: ParametrosDoCenario) => void): ParametrosDoCenario {
   const p = parametrosIniciais(MD)
   p.acessorios.massaLingadaKg = 0
+  p.carga.alturaM = 1
+  p.acessorios.alturaLingadaM = 1
   p.carga.pesoKg = 6000
   p.cabo.massaSobrescritaKg = 0
   alterar?.(p)

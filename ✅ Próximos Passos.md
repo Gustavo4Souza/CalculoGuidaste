@@ -55,6 +55,7 @@ aliases:
 - [x] Épico 18 — fluxo de telas — 08/10/2026
 
 - [x] Massa da lingada obrigatória (avaliação de UX, tarefa 1) — 04/11/2026
+- [x] Medidas da carga sem valor presumido (tarefa 2) — 04/11/2026
 
 ## Relacionado
 

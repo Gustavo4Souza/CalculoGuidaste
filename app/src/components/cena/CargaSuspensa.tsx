@@ -27,12 +27,14 @@ export function CargaSuspensa({
   corStatus: string
 }) {
   const { carga, acessorios } = cenario
-  const C = Math.max(0.05, carga.comprimentoM)
-  const L = Math.max(0.05, carga.larguraM)
-  const A = Math.max(0.05, carga.alturaM)
+  // Medida não informada: 1 m só para o desenho existir; nunca entra no cálculo.
+  const C = Math.max(0.05, carga.comprimentoM ?? 1)
+  const L = Math.max(0.05, carga.larguraM ?? 1)
+  const A = Math.max(0.05, carga.alturaM ?? 1)
+  const alturaLingadaM = acessorios.alturaLingadaM ?? 1
   const baseY = cenario.alturaIcamentoNecessariaM ?? 0
   const topoY = baseY + A
-  const ganchoY = topoY + acessorios.alturaLingadaM
+  const ganchoY = topoY + alturaLingadaM
   const cg = carga.centroDeGravidade
 
   const cabo = useMemo<V3[]>(
@@ -53,7 +55,7 @@ export function CargaSuspensa({
     [raioM, C, L, topoY],
   )
   const gancho: V3 = [raioM, ganchoY, 0]
-  const yBalancim = topoY + acessorios.alturaLingadaM * 0.45
+  const yBalancim = topoY + alturaLingadaM * 0.45
   const pontasBalancim: V3[] = [
     [raioM - C / 2, yBalancim, 0],
     [raioM + C / 2, yBalancim, 0],

@@ -56,11 +56,14 @@ export function TelaCarga() {
             />
             <div className="pm-grade3">
               <CampoParametro rotulo="Comprimento da carga" unidade="m" valor={carga.comprimentoM} min={0}
-                aoMudar={(v) => atualizar((c) => void (c.carga.comprimentoM = Math.max(0, v)))} />
+                aoMudar={(v) => atualizar((c) => void (c.carga.comprimentoM = Math.max(0, v)))}
+                aoLimpar={() => atualizar((c) => void (c.carga.comprimentoM = null))} />
               <CampoParametro rotulo="Largura da carga" unidade="m" valor={carga.larguraM} min={0}
-                aoMudar={(v) => atualizar((c) => void (c.carga.larguraM = Math.max(0, v)))} />
+                aoMudar={(v) => atualizar((c) => void (c.carga.larguraM = Math.max(0, v)))}
+                aoLimpar={() => atualizar((c) => void (c.carga.larguraM = null))} />
               <CampoParametro rotulo="Altura da carga" unidade="m" valor={carga.alturaM} min={0}
-                aoMudar={(v) => atualizar((c) => void (c.carga.alturaM = Math.max(0, v)))} />
+                aoMudar={(v) => atualizar((c) => void (c.carga.alturaM = Math.max(0, v)))}
+                aoLimpar={() => atualizar((c) => void (c.carga.alturaM = null))} />
             </div>
           </Grupo>
 
@@ -92,6 +95,7 @@ export function TelaCarga() {
               unidade="m"
               valor={acessorios.alturaLingadaM}
               aoMudar={(v) => atualizar((c) => void (c.acessorios.alturaLingadaM = Math.max(0, v)))}
+            aoLimpar={() => atualizar((c) => void (c.acessorios.alturaLingadaM = null))}
               min={0}
               dica="do gancho ao topo da carga, com balancim"
             />

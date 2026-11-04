@@ -163,6 +163,27 @@ describe('avaliarCenario — regra de ouro: configurações que o fabricante nã
     expect(r.status).not.toBe('sem_dado')
   })
 
+  it('altura da carga ou da lingada não informada → sem dado (definem o cabo pendurado)', () => {
+    const p = parametrosMD()
+    p.carga.alturaM = null
+    p.acessorios.alturaLingadaM = null
+    const motivos = avaliarCenario(p, MD).motivosSemDado.join(' ')
+    expect(motivos).toContain('Altura da carga')
+    expect(motivos).toContain('Altura da lingada')
+  })
+
+  it('comprimento e largura vazios não bloqueiam: só servem ao desenho', () => {
+    const p = parametrosMD()
+    p.carga.comprimentoM = null
+    p.carga.larguraM = null
+    expect(avaliarCenario(p, MD).status).not.toBe('sem_dado')
+  })
+
+  it('o cenário inicial não traz medidas presumidas da carga nem da lingada', () => {
+    const { carga, acessorios } = parametrosIniciais(MD)
+    expect([carga.comprimentoM, carga.larguraM, carga.alturaM, acessorios.alturaLingadaM]).toEqual([null, null, null, null])
+  })
+
   it('o cenário inicial começa sem a massa da lingada: não existe zero presumido', () => {
     expect(parametrosIniciais(MD).acessorios.massaLingadaKg).toBeNull()
   })

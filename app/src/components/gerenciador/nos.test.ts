@@ -12,6 +12,8 @@ const TM = CATALOGO['TM-130']
 function md(alterar?: (p: ParametrosDoCenario) => void): ParametrosDoCenario {
   const p = parametrosIniciais(MD)
   p.acessorios.massaLingadaKg = 0
+  p.carga.alturaM = 1
+  p.acessorios.alturaLingadaM = 1
   p.cabo.massaSobrescritaKg = 0
   alterar?.(p)
   return p
@@ -73,6 +75,8 @@ describe('noDoMotivo', () => {
     expect(noDoMotivo('Raio 40,00 m sem célula na tabela de JIB.', true)).toBe('jib')
     expect(noDoMotivo('Massa linear do cabo de içamento não informada.', false)).toBe('cabo')
     expect(noDoMotivo('Massa da lingada não informada — informe o valor.', false)).toBe('acessorios')
+    expect(noDoMotivo('Altura da lingada não informada.', false)).toBe('acessorios')
+    expect(noDoMotivo('Altura da carga não informada.', false)).toBe('carga')
   })
 })
 

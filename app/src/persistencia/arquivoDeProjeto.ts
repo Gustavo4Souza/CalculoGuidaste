@@ -52,18 +52,23 @@ const CAMPOS_NUMERICOS_DO_CENARIO = [
   'sapatas.traseira_esquerda',
   'sapatas.traseira_direita',
   'carga.pesoKg',
-  'carga.comprimentoM',
-  'carga.larguraM',
-  'carga.alturaM',
   'carga.centroDeGravidade.dx',
   'carga.centroDeGravidade.dy',
   'carga.centroDeGravidade.dz',
-  'acessorios.alturaLingadaM',
   'acessorios.massaBalancimKg',
   'limiteUtilizacaoPercentual',
 ]
 
-/** Migra arquivos de versões anteriores. v1 → v2 só permitiu null na massa da lingada: nada a converter. */
+/** Número ou null ("não informado"). */
+const CAMPOS_OPCIONAIS_DO_CENARIO = [
+  'carga.comprimentoM',
+  'carga.larguraM',
+  'carga.alturaM',
+  'acessorios.massaLingadaKg',
+  'acessorios.alturaLingadaM',
+]
+
+/** Migra arquivos de versões anteriores. v1 → v2 só permitiu null na massa da lingada e nas medidas da carga: nada a converter. */
 function migrarArquivo(arquivo: Objeto): Objeto {
   return arquivo
 }
@@ -111,9 +116,11 @@ export function validarArquivoDeProjeto(bruto: unknown, guindastesConhecidos: re
     // Nº de pernas: número ou null ("não informado") — desde 06/10/2026.
     const pernas = ler(c.parametros, 'cabo.numeroDePernas')
     if (pernas !== null) numero(pernas, `${c.nome} → cabo.numeroDePernas`)
-    // Massa da lingada: número ou null ("não informada") — schema 2.
-    const lingada = ler(c.parametros, 'acessorios.massaLingadaKg')
-    if (lingada !== null) numero(lingada, `${c.nome} → acessorios.massaLingadaKg`)
+    // Medidas e massa da lingada: número ou null ("não informada") — schema 2.
+    for (const caminho of CAMPOS_OPCIONAIS_DO_CENARIO) {
+      const valor = ler(c.parametros, caminho)
+      if (valor !== null) numero(valor, `${c.nome} → ${caminho}`)
+    }
   }
 
   return arquivo as unknown as ArquivoDeProjeto

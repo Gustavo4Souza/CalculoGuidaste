@@ -230,12 +230,16 @@ test('carrega a tela de simulação e calcula a capacidade para uma configuraç�
   await expect(page.locator('.status-chip--semdado')).toContainText('Massa linear do cabo')
   await preencher(page, 'Cabo e moitão', 'Massa linear do cabo (kg/m)', '1.1')
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
+  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
+  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
   await expect(page.locator('.status-chip--good')).toContainText('Operação aprovada')
 })
 
 test('Épico 17 — o veredito leva ao nó que corrige a pendência, e ✖ desfaz a edição', async ({ page }) => {
   await page.goto('/#/simulacao')
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
+  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
+  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
 
   // "Corrigir em Cabo e moitão" abre o PropertyManager certo.
   await page.locator('.status-chip--semdado').getByRole('button', { name: 'Corrigir em Cabo e moitão' }).click()
@@ -268,6 +272,8 @@ test('indicador visual de status (Task 4.1 / RF03) muda entre dentro do limite e
   // Massa do cabo informada à mão (0 kg) para o somatório ficar exatamente igual à carga.
   await preencher(page, 'Cabo e moitão', 'Massa do cabo — valor manual (kg)', '0')
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
+  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
+  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
 
   await preencher(page, 'Carga', 'Peso da carga (kg)', '15000')
   await expect(page.locator('.status-chip--good')).toContainText('Operação aprovada')
@@ -506,6 +512,8 @@ test('RF17 — sapata em extensão parcial: sem dado do fabricante, com o motivo
 
   await preencher(page, 'Cabo e moitão', 'Massa linear do cabo (kg/m)', '1.1')
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
+  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
+  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
   await expect(page.locator('.status-chip--good')).toBeVisible()
 
   await preencher(page, 'Sapatas', 'Sapata dianteira esquerda (m)', '2')
@@ -600,6 +608,8 @@ test('Épico 13 — arrastar o pé de uma sapata muda só a extensão dela (e ca
   await page.goto('/#/simulacao')
   await preencher(page, 'Cabo e moitão', 'Massa linear do cabo (kg/m)', '1.1')
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
+  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
+  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
   await expect(page.locator('.status-chip--good')).toBeVisible()
 
   const box = await canvasEstavel(page.locator('.cena-3d canvas'))
@@ -640,6 +650,8 @@ test('Épico 14 — mapa da área de operação no chão (RF22): legenda, recál
   // (frontal: 7 m = 10.800 kg passa; 8 m = 7.500 kg não passa — tabela real).
   await preencher(page, 'Cabo e moitão', 'Massa linear do cabo (kg/m)', '1.1')
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
+  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
+  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
   await preencher(page, 'Carga', 'Peso da carga (kg)', '9000')
   await expect(legenda.locator('.legenda-mapa__aviso')).toHaveCount(0)
   await expect(pct('ok')).not.toHaveText('0%')
@@ -676,6 +688,8 @@ test('Épico 15 — salvar, alterar, salvar como novo, recarregar a página, rea
   await page.goto('/#/simulacao')
   await preencher(page, 'Cabo e moitão', 'Massa linear do cabo (kg/m)', '1.1')
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
+  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
+  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
   await preencher(page, 'Carga', 'Peso da carga (kg)', '6000')
 
   await salvarComoCenarioNovoProjeto(page, 'Frontal 17,70 m')
@@ -812,6 +826,8 @@ test('Épico 16 — relatório PDF do cenário atual (não salvo)', async ({ pag
   await page.goto('/#/simulacao')
   await preencher(page, 'Cabo e moitão', 'Massa linear do cabo (kg/m)', '1.1')
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
+  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
+  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
   await preencher(page, 'Carga', 'Peso da carga (kg)', '6000')
   await expect(page.locator('.status-chip--good')).toBeVisible()
 
@@ -829,6 +845,8 @@ test('Épico 16 — relatório PDF do orçamento (comparativo + um capítulo por
   await page.goto('/#/simulacao')
   await preencher(page, 'Cabo e moitão', 'Massa linear do cabo (kg/m)', '1.1')
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
+  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
+  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
   await preencher(page, 'Carga', 'Peso da carga (kg)', '6000')
   await salvarComoCenarioNovoProjeto(page, 'Frontal 17,70 m')
   await preencher(page, 'Giro', 'Giro da superestrutura (°)', '90')
@@ -881,6 +899,8 @@ test('Épico 18 — fluxo completo: Início → Projeto → Carga → Guindaste 
   await page.getByLabel(/^Peso da carga/).fill('9000')
   await page.getByLabel(/^Massa linear do cabo/).fill('1.1')
   await page.getByLabel(/^Massa da lingada/).fill('0')
+  await page.getByLabel(/^Altura da lingada/).fill('1')
+  await page.getByLabel(/^Altura da carga/).fill('1')
   await page.getByLabel(/^Raio necessário/).fill('7')
   await page.getByLabel(/^Raio necessário/).blur()
   await page.getByRole('button', { name: /Ver guindastes viáveis/ }).click()
@@ -971,6 +991,8 @@ test('Épico 18 — "Adicionar outro cenário" mantém a carga e volta às suges
   await page.getByLabel(/^Peso da carga/).fill('9000')
   await page.getByLabel(/^Massa linear do cabo/).fill('1.1')
   await page.getByLabel(/^Massa da lingada/).fill('0')
+  await page.getByLabel(/^Altura da lingada/).fill('1')
+  await page.getByLabel(/^Altura da carga/).fill('1')
   await page.getByLabel(/^Raio necessário/).fill('7')
   await page.getByLabel(/^Raio necessário/).blur()
   await page.getByRole('button', { name: /Ver guindastes viáveis/ }).click()

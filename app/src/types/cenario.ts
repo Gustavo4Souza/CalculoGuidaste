@@ -62,9 +62,9 @@ export interface ParametrosDoCenario {
   carga: {
     descricao: string
     pesoKg: number
-    comprimentoM: number
-    larguraM: number
-    alturaM: number
+    comprimentoM: number | null
+    larguraM: number | null
+    alturaM: number | null
     /** Posição do centro de gravidade em relação ao centro geométrico da carga, em m. */
     centroDeGravidade: { dx: number; dy: number; dz: number }
   }
@@ -73,7 +73,7 @@ export interface ParametrosDoCenario {
     /** null = não informada → "sem dado". Içamento sem lingada: informe 0. */
     massaLingadaKg: number | null
     /** Distância vertical do gancho até o topo da carga (lingada + balancim), em m. */
-    alturaLingadaM: number
+    alturaLingadaM: number | null
     usaBalancim: boolean
     massaBalancimKg: number
   }

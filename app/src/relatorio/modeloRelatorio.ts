@@ -155,11 +155,11 @@ function linhasDeParametros(p: ParametrosDoCenario, a: AvaliacaoDoCenario): Linh
   add('Cabo e moitão', 'Massa do moitão/gancho', opcional(p.moitao.massaKg, kg))
   add('Carga', 'Descrição', p.carga.descricao || '—')
   add('Carga', 'Peso da carga', kg(p.carga.pesoKg))
-  add('Carga', 'Dimensões (C × L × A)', `${m(p.carga.comprimentoM)} × ${m(p.carga.larguraM)} × ${m(p.carga.alturaM)}`)
+  add('Carga', 'Dimensões (C × L × A)', [p.carga.comprimentoM, p.carga.larguraM, p.carga.alturaM].map((v) => opcional(v, m)).join(' × '))
   const cg = p.carga.centroDeGravidade
   add('Carga', 'Centro de gravidade (dx, dy, dz)', `${m(cg.dx)}, ${m(cg.dy)}, ${m(cg.dz)}`)
   add('Acessórios', 'Massa da lingada', opcional(p.acessorios.massaLingadaKg, kg))
-  add('Acessórios', 'Altura da lingada (gancho → topo da carga)', m(p.acessorios.alturaLingadaM))
+  add('Acessórios', 'Altura da lingada (gancho → topo da carga)', opcional(p.acessorios.alturaLingadaM, m))
   add('Acessórios', 'Balancim', p.acessorios.usaBalancim ? kg(p.acessorios.massaBalancimKg) : 'não utilizado')
   add('Limites', 'Altura de içamento necessária (base da carga)', opcional(p.alturaIcamentoNecessariaM, m))
   add('Limites', 'Limite de utilização definido pelo engenheiro', `${numero(p.limiteUtilizacaoPercentual, 0)}%`)

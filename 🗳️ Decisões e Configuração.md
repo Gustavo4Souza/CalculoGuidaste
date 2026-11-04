@@ -96,6 +96,10 @@ Registro das decisões do projeto, da mais antiga para a mais recente. Decisão 
 
 A massa da lingada começa vazia (`null`) e, assim, resulta em `sem_dado`. O `0` só vale quando digitado: significa içamento sem lingada. Motivo: o zero presumido deixava o somatório (RF09) passar como completo. `SCHEMA_VERSION` subiu para 2; cenários já salvos com 0 continuam como estão, pois não há como saber se o zero foi intencional.
 
+## Medidas da carga sem valor presumido (tarefa 2) (04/11/2026)
+
+Comprimento, largura e altura da carga e altura da lingada começam vazios. Altura da carga e da lingada são exigidas porque definem o cabo pendurado; comprimento e largura não bloqueiam, pois só servem ao desenho, que usa 1 m como marcador visual.
+
 ## Relacionado
 
 - [[⚖️ Regras de Negócio]]

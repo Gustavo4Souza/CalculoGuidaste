@@ -23,6 +23,8 @@ async function projetoComCenario() {
   const orcamento = await repo.criarOrcamento({ projetoId: projeto.id, nome: 'Orçamento 1', descricao: '' })
   const parametros = parametrosIniciais(CATALOGO['MD-300L'])
   parametros.acessorios.massaLingadaKg = 0
+  parametros.carga.alturaM = 1
+  parametros.acessorios.alturaLingadaM = 1
   parametros.carga.pesoKg = 5000
   parametros.cabo.massaLinearKgM = 1.1
   const cenario = await repo.criarCenario(montarDadosCenario(orcamento.id, 'MD-300L 17,70 m frontal', parametros))

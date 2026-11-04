@@ -175,7 +175,8 @@ export function avaliarCenario(p: ParametrosDoCenario, ctx: ContextoDoGuindaste)
       jib: jibAtivo ? { comprimentoM: p.jib.comprimentoM, anguloGraus: p.jib.anguloGraus } : null,
     },
   )
-  const alturaGanchoNoSoloM = p.carga.alturaM + p.acessorios.alturaLingadaM
+  // Com alguma altura vazia o cenário já é "sem dado"; o 0 só mantém a conta parcial do cabo do lado seguro (cabo mais longo).
+  const alturaGanchoNoSoloM = (p.carga.alturaM ?? 0) + (p.acessorios.alturaLingadaM ?? 0)
   const comprimentoCaboPendenteM = Math.max(0, ponta.alturaM - alturaGanchoNoSoloM)
 
   // --- Capacidade da tabela (menor entre as regiões, na fronteira) ---------
@@ -197,6 +198,9 @@ export function avaliarCenario(p: ParametrosDoCenario, ctx: ContextoDoGuindaste)
   if (pernas === null) {
     motivos.push('Nº de pernas do cabo não informado (a ficha não informa a passagem de cabo) — informe a configuração usada.')
   }
+
+  if (p.carga.alturaM === null) motivos.push('Altura da carga não informada — ela define o cabo pendurado.')
+  if (p.acessorios.alturaLingadaM === null) motivos.push('Altura da lingada não informada — ela define o cabo pendurado.')
 
   // --- Somatório de cargas (RF09/RF10/RF20) ---------------------------------
   const itens: ItemDoSomatorio[] = [{ descricao: 'Carga içada', massaKg: p.carga.pesoKg, origem: 'informado' }]
@@ -274,7 +278,7 @@ export function avaliarCenario(p: ParametrosDoCenario, ctx: ContextoDoGuindaste)
     })
   }
 
-  if (p.alturaIcamentoNecessariaM !== null) {
+  if (p.alturaIcamentoNecessariaM !== null && p.carga.alturaM !== null && p.acessorios.alturaLingadaM !== null) {
     const necessariaM = p.alturaIcamentoNecessariaM + p.carga.alturaM + p.acessorios.alturaLingadaM
     const disponivelM = ponta.alturaM - esp.moitao.distanciaMinimaPontaAoGanchoM.valor
     verificacoes.push({

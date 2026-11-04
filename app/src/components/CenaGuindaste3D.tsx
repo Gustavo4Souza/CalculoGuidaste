@@ -206,7 +206,7 @@ export function CenaGuindaste3D({
   // sapatas abertas, o anel de giro e a carga onde a lança estiver apontando.
   const [dirX, , dirZ] = direcaoDoGiro(avaliacao.giro.normalizadoGraus)
   const meiaAberturaSapatas = Math.max(...Object.values(cenario.sapatas), esp.caminhao.larguraM.valor / 2)
-  const folgaCarga = Math.max(cenario.carga.comprimentoM, cenario.carga.larguraM) / 2 + 1
+  const folgaCarga = Math.max(cenario.carga.comprimentoM ?? 1, cenario.carga.larguraM ?? 1) / 2 + 1
   const raioCarga = avaliacao.geometria.raioM
   const dadosDeCaptura = {
     giroGraus: avaliacao.giro.normalizadoGraus,

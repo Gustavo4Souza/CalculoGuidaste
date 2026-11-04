@@ -334,11 +334,14 @@ export function PropriedadesDoNo({ no }: { no: IdNo }) {
           <Grupo titulo="Dimensões">
             <div className="pm-grade3">
               <CampoParametro rotulo="Comprimento da carga" unidade="m" valor={cenario.carga.comprimentoM} min={0}
-                aoMudar={(v) => atualizar((c) => void (c.carga.comprimentoM = Math.max(0, v)))} />
+                aoMudar={(v) => atualizar((c) => void (c.carga.comprimentoM = Math.max(0, v)))}
+                aoLimpar={() => atualizar((c) => void (c.carga.comprimentoM = null))} />
               <CampoParametro rotulo="Largura da carga" unidade="m" valor={cenario.carga.larguraM} min={0}
-                aoMudar={(v) => atualizar((c) => void (c.carga.larguraM = Math.max(0, v)))} />
+                aoMudar={(v) => atualizar((c) => void (c.carga.larguraM = Math.max(0, v)))}
+                aoLimpar={() => atualizar((c) => void (c.carga.larguraM = null))} />
               <CampoParametro rotulo="Altura da carga" unidade="m" valor={cenario.carga.alturaM} min={0}
-                aoMudar={(v) => atualizar((c) => void (c.carga.alturaM = Math.max(0, v)))} />
+                aoMudar={(v) => atualizar((c) => void (c.carga.alturaM = Math.max(0, v)))}
+                aoLimpar={() => atualizar((c) => void (c.carga.alturaM = null))} />
             </div>
           </Grupo>
           <Grupo titulo="Centro de gravidade" aberto={false}>
@@ -372,6 +375,7 @@ export function PropriedadesDoNo({ no }: { no: IdNo }) {
             unidade="m"
             valor={cenario.acessorios.alturaLingadaM}
             aoMudar={(v) => atualizar((c) => void (c.acessorios.alturaLingadaM = Math.max(0, v)))}
+            aoLimpar={() => atualizar((c) => void (c.acessorios.alturaLingadaM = null))}
             min={0}
             dica="do gancho ao topo da carga, com balancim"
           />
