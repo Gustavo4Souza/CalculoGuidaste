@@ -1035,4 +1035,15 @@ test('recarregar a página mantém a etapa e o que foi digitado', async ({ page 
   await expect(page).toHaveURL(/#\/carga$/)
   await expect(page.getByLabel(/^Peso da carga/)).toHaveValue('9000')
   await expect(page.getByLabel(/^Raio necessário/)).toHaveValue('7,50')
+})
+
+test('valor fora da faixa é explicado e não muda o cenário', async ({ page }) => {
+  await page.goto('/#/simulacao')
+  await editar(page, 'Carga')
+  const peso = campo(page, 'Peso da carga (kg)')
+  await peso.fill('6000')
+  await peso.fill('-50')
+  await expect(page.getByRole('alert').filter({ hasText: 'O valor mínimo é 0.' })).toBeVisible()
+  await peso.blur()
+  await expect(peso).toHaveValue('6000')
 })

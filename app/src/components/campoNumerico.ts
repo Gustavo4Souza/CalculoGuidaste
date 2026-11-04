@@ -13,3 +13,13 @@ export function lerNumero(texto: string): number | null {
   const valor = Number(normalizado)
   return Number.isFinite(valor) ? valor : null
 }
+
+/** Interpreta o texto digitado: ou um valor a confirmar, ou o erro a mostrar. Nunca os dois. */
+export function avaliarEntrada(texto: string, min?: number, max?: number): { valor: number | null; erro: string | null } {
+  const valor = lerNumero(texto)
+  if (valor === null) return { valor: null, erro: 'Valor inválido: digite só números, como 7,5.' }
+  const br = (v: number) => v.toLocaleString('pt-BR')
+  if (min !== undefined && valor < min) return { valor: null, erro: `O valor mínimo é ${br(min)}.` }
+  if (max !== undefined && valor > max) return { valor: null, erro: `O valor máximo é ${br(max)}.` }
+  return { valor, erro: null }
+}

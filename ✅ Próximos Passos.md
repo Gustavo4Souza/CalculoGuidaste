@@ -61,6 +61,7 @@ aliases:
 - [x] Status sem soar como aval técnico (tarefa 5) — 04/11/2026
 - [x] Rascunho e aviso ao sair (tarefa 6) — 04/11/2026
 - [x] Formato brasileiro nos campos numéricos (tarefa 7) — 04/11/2026
+- [x] Erro visível em valor inválido (tarefa 8) — 04/11/2026
 
 ## Relacionado
 

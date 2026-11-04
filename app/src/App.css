@@ -632,6 +632,14 @@
   border-style: dashed;
   background: var(--semdado-claro);
 }
+.campo-parametro__caixa--erro,
+.campo-parametro__caixa--erro:focus-within {
+  border-color: var(--nok);
+}
+.campo-parametro__erro {
+  font-size: 12px;
+  color: var(--nok);
+}
 .campo-parametro input {
   flex: 1;
   min-width: 0;

@@ -39,7 +39,8 @@ export function CampoParametro({
   desabilitado?: boolean
 }) {
   const id = useId()
-  const campo = useCampoNumericoSincronizado(valor, aoMudar, casas, aoLimpar)
+  const idErro = `${id}-erro`
+  const campo = useCampoNumericoSincronizado(valor, aoMudar, casas, aoLimpar, min, max)
   const faixa =
     min !== undefined && max !== undefined
       ? `${formatar(min, casas)}–${formatar(max, casas)} ${unidade}`
@@ -57,7 +58,7 @@ export function CampoParametro({
           </span>
         )}
       </label>
-      <div className={`campo-parametro__caixa ${campo.texto === '' && aoLimpar ? 'campo-parametro__caixa--vazia' : ''}`}>
+      <div className={`campo-parametro__caixa ${campo.texto === '' && aoLimpar ? 'campo-parametro__caixa--vazia' : ''} ${campo.erro ? 'campo-parametro__caixa--erro' : ''}`}>
         <input
           id={id}
           type="text"
@@ -65,6 +66,8 @@ export function CampoParametro({
           value={campo.texto}
           placeholder={aoLimpar ? 'não informado' : undefined}
           disabled={desabilitado}
+          aria-invalid={campo.erro ? true : undefined}
+          aria-describedby={campo.erro ? idErro : undefined}
           onFocus={campo.onFocus}
           onBlur={campo.onBlur}
           onChange={campo.onChange}
@@ -73,6 +76,11 @@ export function CampoParametro({
           {unidade}
         </span>
       </div>
+      {campo.erro && (
+        <span id={idErro} className="campo-parametro__erro" role="alert">
+          {campo.erro} Mantido o valor anterior.
+        </span>
+      )}
       {(faixa || dica) && (
         <span className="campo-parametro__faixa">
           {faixa && <>faixa {faixa}</>}

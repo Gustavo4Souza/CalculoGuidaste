@@ -1,4 +1,4 @@
-import { formatarCampo, lerNumero } from './campoNumerico'
+import { avaliarEntrada, formatarCampo } from './campoNumerico'
 import type { ChangeEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -20,9 +20,12 @@ export function useCampoNumericoSincronizado(
   casasDecimais = 2,
   /** Épico 11 — presente → apagar o campo confirma "sem valor" (null) em vez de ser ignorado. */
   aoLimpar?: () => void,
+  min?: number,
+  max?: number,
 ) {
   const formatar = (v: number | null) => formatarCampo(v, casasDecimais)
   const [texto, setTexto] = useState(formatar(valorExterno))
+  const [erro, setErro] = useState<string | null>(null)
   const focado = useRef(false)
 
   useEffect(() => {
@@ -33,6 +36,7 @@ export function useCampoNumericoSincronizado(
 
   return {
     texto,
+    erro,
     onFocus: () => {
       focado.current = true
     },
@@ -53,11 +57,14 @@ export function useCampoNumericoSincronizado(
       // `Number('')` é 0, não NaN — sem este guard, apagar o campo para
       // digitar de novo confirmaria um zero indesejado no meio do caminho.
       if (e.target.value.trim() === '') {
+        setErro(null)
         aoLimpar?.()
         return
       }
-      const v = lerNumero(e.target.value)
-      if (v !== null) aoConfirmar(v)
+      // O erro continua visível depois de sair do campo, explicando por que o valor anterior voltou.
+      const { valor, erro: novoErro } = avaliarEntrada(e.target.value, min, max)
+      setErro(novoErro)
+      if (valor !== null) aoConfirmar(valor)
     },
   }
 }

@@ -112,6 +112,10 @@ Cada cartão mostra a margem e destaca como "apertada" abaixo de 10%. O limiar �
 
 O fluxo e o cenário em edição ficam em um rascunho no sessionStorage: recarregar mantém a etapa e os dados. Fechar a aba com trabalho não salvo pede confirmação do navegador. O rascunho vale só para a aba e não restaura o vínculo com um cenário salvo aberto: depois de recarregar, é preciso reabri-lo para sobrescrevê-lo.
 
+## Erro visível em valor inválido (tarefa 8) (04/11/2026)
+
+Texto inválido ou fora da faixa não altera o cenário e mostra o motivo junto do campo, em vez de corrigir sem avisar.
+
 ## Relacionado
 
 - [[⚖️ Regras de Negócio]]
