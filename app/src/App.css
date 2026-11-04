@@ -1890,7 +1890,7 @@ label.checkbox--desabilitado {
   font-size: 11.5px;
   color: var(--text-fraco);
 }
-.sugestao .comando--destaque {
+.sugestao .comando {
   justify-content: center;
 }
 

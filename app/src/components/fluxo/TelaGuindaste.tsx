@@ -7,6 +7,7 @@ import { baseDoPedido, frotaParaSugestao, useFluxoStore } from '../../store/useF
 import { formatarMassa, formatarPercentual, useInterfaceStore } from '../../store/useInterfaceStore'
 import { useSimulacaoStore } from '../../store/useSimulacaoStore'
 import { ROTULO_STATUS_CURTO } from '../projetos/rotulos'
+import { textoDoBotaoDeUso, valorParcial } from './apresentacaoSugestao'
 
 const m = (v: number) => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`
 const graus = (v: number) => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}°`
@@ -31,11 +32,11 @@ function CartaoDaConfiguracao({ s, aoUsar }: { s: SugestaoDeConfiguracao; aoUsar
           </tr>
           <tr>
             <th scope="row">Somatório de cargas</th>
-            <td>{formatarMassa(a.somatorio.totalKg, unidade)}</td>
+            <td>{valorParcial(formatarMassa(a.somatorio.totalKg, unidade), a.status)}</td>
           </tr>
           <tr>
             <th scope="row">Utilização</th>
-            <td>{a.percentualUtilizacao === null ? '—' : formatarPercentual(a.percentualUtilizacao)}</td>
+            <td>{a.percentualUtilizacao === null ? '—' : valorParcial(formatarPercentual(a.percentualUtilizacao), a.status)}</td>
           </tr>
           <tr>
             <th scope="row">Ângulo da lança · giro</th>
@@ -63,8 +64,13 @@ function CartaoDaConfiguracao({ s, aoUsar }: { s: SugestaoDeConfiguracao; aoUsar
             ))}
         </ul>
       )}
-      <button type="button" className="comando comando--destaque" aria-label={`Usar ${nome}`} onClick={aoUsar}>
-        Usar esta configuração
+      <button
+        type="button"
+        className={`comando ${a.status === 'sem_dado' ? '' : 'comando--destaque'}`}
+        aria-label={`${a.status === 'sem_dado' ? 'Completar dados de' : 'Usar'} ${nome}`}
+        onClick={aoUsar}
+      >
+        {textoDoBotaoDeUso(a.status)}
       </button>
     </article>
   )

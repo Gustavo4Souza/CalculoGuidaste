@@ -56,6 +56,7 @@ aliases:
 
 - [x] Massa da lingada obrigatória (avaliação de UX, tarefa 1) — 04/11/2026
 - [x] Medidas da carga sem valor presumido (tarefa 2) — 04/11/2026
+- [x] Cartão não validado na etapa Guindaste (tarefa 3) — 04/11/2026
 
 ## Relacionado
 

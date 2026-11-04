@@ -40,6 +40,7 @@ Uma linha por marco, da mais recente para a mais antiga.
 
 - **04/11/2026** — Avaliação de UX/acessibilidade: tarefa 1 aplicada. Massa da lingada passa a ser obrigatória (`null` → `sem_dado`; schema 2). 180 unitários + 26 e2e.
 - **04/11/2026** — Tarefa 2: medidas da carga e da lingada sem valor presumido. 183 unitários + 26 e2e.
+- **04/11/2026** — Tarefa 3: somatório e utilização marcados como parciais e botão "Completar dados" quando falta dado.
 
 ## Relacionado
 

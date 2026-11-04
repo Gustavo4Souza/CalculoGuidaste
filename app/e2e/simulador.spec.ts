@@ -963,7 +963,7 @@ test('Épico 18 — da Verificação, "Corrigir em…" volta à simulação no c
   await page.getByLabel(/^Raio necessário/).fill('8')
   await page.getByLabel(/^Raio necessário/).blur()
   await page.getByRole('button', { name: /Ver guindastes viáveis/ }).click()
-  await page.getByRole('article', { name: 'MD-300L · lança 17,70 m · área frontal' }).getByRole('button', { name: /^Usar / }).click()
+  await page.getByRole('article', { name: 'MD-300L · lança 17,70 m · área frontal' }).getByRole('button', { name: /^Completar dados de / }).click()
   await page.getByRole('navigation', { name: 'Etapas do trabalho' }).getByRole('button', { name: 'Avançar' }).click()
 
   await expect(page).toHaveURL(/#\/verificacao$/)
