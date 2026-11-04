@@ -38,6 +38,8 @@ Uma linha por marco, da mais recente para a mais antiga.
 | 2026-09-13 | Ribas enviou a planilha de cálculo e as fichas do MD-300L e do TM-130 |
 | 2026-08-20 | POC apresentado e aprovado pela turma; decisão por **web app** |
 
+- **04/11/2026** — Avaliação de UX/acessibilidade: tarefa 1 aplicada. Massa da lingada passa a ser obrigatória (`null` → `sem_dado`; schema 2). 180 unitários + 26 e2e.
+
 ## Relacionado
 
 - [[🗺️ Roadmap]]

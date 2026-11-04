@@ -54,7 +54,7 @@ function resumoDoNo(no: IdNo, c: ParametrosDoCenario, a: AvaliacaoDoCenario, kg:
     case 'carga':
       return kg(c.carga.pesoKg)
     case 'acessorios':
-      return `lingada ${kg(c.acessorios.massaLingadaKg)}${c.acessorios.usaBalancim ? ' · balancim' : ''}`
+      return `lingada ${c.acessorios.massaLingadaKg === null ? 'não informada' : kg(c.acessorios.massaLingadaKg)}${c.acessorios.usaBalancim ? ' · balancim' : ''}`
     case 'limites':
       return `limite ${c.limiteUtilizacaoPercentual}%`
     case 'ambiente':

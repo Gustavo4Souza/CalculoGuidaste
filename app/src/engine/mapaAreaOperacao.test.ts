@@ -17,6 +17,7 @@ const TM = CATALOGO['TM-130']
  */
 function cenarioMD(alterar?: (p: ParametrosDoCenario) => void): ParametrosDoCenario {
   const p = parametrosIniciais(MD)
+  p.acessorios.massaLingadaKg = 0
   p.carga.pesoKg = 9000
   p.cabo.massaSobrescritaKg = 0
   alterar?.(p)

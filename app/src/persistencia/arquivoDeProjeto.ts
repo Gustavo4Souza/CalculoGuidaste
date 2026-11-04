@@ -8,7 +8,7 @@ import type { ArquivoDeProjeto } from '../types/projeto'
 
 export const FORMATO_ARQUIVO = 'guindastes-ribas/projeto' as const
 /** Versão do schema dos dados salvos. Mudou o formato? Suba aqui e escreva a migração em `migrarArquivo`. */
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 export class ErroDeImportacao extends Error {
   constructor(mensagem: string) {
@@ -58,13 +58,12 @@ const CAMPOS_NUMERICOS_DO_CENARIO = [
   'carga.centroDeGravidade.dx',
   'carga.centroDeGravidade.dy',
   'carga.centroDeGravidade.dz',
-  'acessorios.massaLingadaKg',
   'acessorios.alturaLingadaM',
   'acessorios.massaBalancimKg',
   'limiteUtilizacaoPercentual',
 ]
 
-/** Migra arquivos de versões anteriores do schema para a atual (hoje só existe a versão 1). */
+/** Migra arquivos de versões anteriores. v1 → v2 só permitiu null na massa da lingada: nada a converter. */
 function migrarArquivo(arquivo: Objeto): Objeto {
   return arquivo
 }
@@ -112,6 +111,9 @@ export function validarArquivoDeProjeto(bruto: unknown, guindastesConhecidos: re
     // Nº de pernas: número ou null ("não informado") — desde 06/10/2026.
     const pernas = ler(c.parametros, 'cabo.numeroDePernas')
     if (pernas !== null) numero(pernas, `${c.nome} → cabo.numeroDePernas`)
+    // Massa da lingada: número ou null ("não informada") — schema 2.
+    const lingada = ler(c.parametros, 'acessorios.massaLingadaKg')
+    if (lingada !== null) numero(lingada, `${c.nome} → acessorios.massaLingadaKg`)
   }
 
   return arquivo as unknown as ArquivoDeProjeto

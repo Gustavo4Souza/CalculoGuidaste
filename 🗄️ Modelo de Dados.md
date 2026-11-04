@@ -173,7 +173,7 @@ Limites mecânicos, dimensões, passagem de cabo e moitão. **Cada número carre
 
 - **IndexedDB**, banco `guindastes-ribas`, stores `projetos`, `orcamentos` (índice por projeto) e `cenarios` (índice por orçamento).
 - Excluir um projeto apaga orçamentos e cenários **em cascata**, numa transação.
-- Arquivo de exportação: `formato: "guindastes-ribas/projeto"` + `schemaVersion` (hoje **1**). Importar é **sempre uma cópia** (IDs novos).
+- Arquivo de exportação: `formato: "guindastes-ribas/projeto"` + `schemaVersion` (hoje **2**; a v2 permite `acessorios.massaLingadaKg: null`). Importar é **sempre uma cópia** (IDs novos).
 - Mudou o formato salvo? Suba `SCHEMA_VERSION` e escreva a migração em `migrarArquivo` (`persistencia/arquivoDeProjeto.ts`).
 
 ## Versionamento dos dados

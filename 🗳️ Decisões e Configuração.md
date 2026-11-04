@@ -92,6 +92,10 @@ Registro das decisões do projeto, da mais antiga para a mais recente. Decisão 
 | `app/playwright.config.ts` | `channel: 'chromium'`, flags do SwiftShader | Não usar `executablePath` fixo |
 | `app/src/components/cena/ControladorDeVista.tsx` | `VISTA_ISOMETRICA` | Mudou? Ajuste os pontos do e2e |
 
+## Massa da lingada não informada (04/11/2026)
+
+A massa da lingada começa vazia (`null`) e, assim, resulta em `sem_dado`. O `0` só vale quando digitado: significa içamento sem lingada. Motivo: o zero presumido deixava o somatório (RF09) passar como completo. `SCHEMA_VERSION` subiu para 2; cenários já salvos com 0 continuam como estão, pois não há como saber se o zero foi intencional.
+
 ## Relacionado
 
 - [[⚖️ Regras de Negócio]]

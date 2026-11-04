@@ -145,6 +145,27 @@ describe('avaliarCenario — regra de ouro: configurações que o fabricante nã
     expect(r.capacidade.capacidadeKg).toBe(7500) // a tabela cobre o ponto; o somatório é que está incompleto
     expect(r.motivosSemDado.join(' ')).toContain('Massa linear do cabo')
   })
+
+  it('massa da lingada não informada → sem dado, e o somatório não finge um valor', () => {
+    const r = avaliarCenario(
+      parametrosMD({ acessorios: { massaLingadaKg: null, alturaLingadaM: 3, usaBalancim: false, massaBalancimKg: 0 } }),
+      MD,
+    )
+    expect(r.status).toBe('sem_dado')
+    expect(r.capacidade.capacidadeKg).toBe(7500) // a tabela cobre o ponto; o somatório é que está incompleto
+    expect(r.motivosSemDado.join(' ')).toContain('Massa da lingada')
+    expect(r.somatorio.itens.some((i) => i.descricao === 'Lingada')).toBe(false)
+  })
+
+  it('lingada de 0 kg digitada é uma informação válida: içamento sem lingada', () => {
+    const r = avaliarCenario(parametrosMD(), MD)
+    expect(r.motivosSemDado.join(' ')).not.toContain('lingada')
+    expect(r.status).not.toBe('sem_dado')
+  })
+
+  it('o cenário inicial começa sem a massa da lingada: não existe zero presumido', () => {
+    expect(parametrosIniciais(MD).acessorios.massaLingadaKg).toBeNull()
+  })
 })
 
 describe('avaliarCenario — JIB do MD-300L (valores reais de md-300l-jib.json)', () => {

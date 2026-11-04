@@ -158,7 +158,7 @@ function linhasDeParametros(p: ParametrosDoCenario, a: AvaliacaoDoCenario): Linh
   add('Carga', 'Dimensões (C × L × A)', `${m(p.carga.comprimentoM)} × ${m(p.carga.larguraM)} × ${m(p.carga.alturaM)}`)
   const cg = p.carga.centroDeGravidade
   add('Carga', 'Centro de gravidade (dx, dy, dz)', `${m(cg.dx)}, ${m(cg.dy)}, ${m(cg.dz)}`)
-  add('Acessórios', 'Massa da lingada', kg(p.acessorios.massaLingadaKg))
+  add('Acessórios', 'Massa da lingada', opcional(p.acessorios.massaLingadaKg, kg))
   add('Acessórios', 'Altura da lingada (gancho → topo da carga)', m(p.acessorios.alturaLingadaM))
   add('Acessórios', 'Balancim', p.acessorios.usaBalancim ? kg(p.acessorios.massaBalancimKg) : 'não utilizado')
   add('Limites', 'Altura de içamento necessária (base da carga)', opcional(p.alturaIcamentoNecessariaM, m))

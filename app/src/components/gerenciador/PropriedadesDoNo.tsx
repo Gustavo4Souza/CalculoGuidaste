@@ -363,6 +363,8 @@ export function PropriedadesDoNo({ no }: { no: IdNo }) {
             casas={0}
             valor={cenario.acessorios.massaLingadaKg}
             aoMudar={(v) => atualizar((c) => void (c.acessorios.massaLingadaKg = Math.max(0, v)))}
+            aoLimpar={() => atualizar((c) => void (c.acessorios.massaLingadaKg = null))}
+            dica="0 se o içamento não usa lingada"
             min={0}
           />
           <CampoParametro

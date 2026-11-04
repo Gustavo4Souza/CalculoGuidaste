@@ -11,6 +11,7 @@ const TM = CATALOGO['TM-130']
 /** MD-300L 17,70 m, raio 8 m, frontal (7.500 kg na tabela), com o cabo informado à mão. */
 function md(alterar?: (p: ParametrosDoCenario) => void): ParametrosDoCenario {
   const p = parametrosIniciais(MD)
+  p.acessorios.massaLingadaKg = 0
   p.cabo.massaSobrescritaKg = 0
   alterar?.(p)
   return p
@@ -71,6 +72,7 @@ describe('noDoMotivo', () => {
     expect(noDoMotivo('Raio 13,00 m sem célula na coluna 14,10 m.', false)).toBe('lanca')
     expect(noDoMotivo('Raio 40,00 m sem célula na tabela de JIB.', true)).toBe('jib')
     expect(noDoMotivo('Massa linear do cabo de içamento não informada.', false)).toBe('cabo')
+    expect(noDoMotivo('Massa da lingada não informada — informe o valor.', false)).toBe('acessorios')
   })
 })
 

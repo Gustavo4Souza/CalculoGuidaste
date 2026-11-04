@@ -6,20 +6,22 @@ const estado = () => useSimulacaoStore.getState()
 describe('useSimulacaoStore — fonte única de estado (Épico 11)', () => {
   beforeEach(() => estado().selecionarGuindaste('MD-300L'))
 
-  it('começa no MD-300L em 17,70 m, raio 8 m, giro 0° → 7.500 kg (ponto exato), sem dado só pela massa linear do cabo', () => {
+  it('começa no MD-300L em 17,70 m, raio 8 m, giro 0° → 7.500 kg (ponto exato), sem dado só pelas massas do cabo e da lingada', () => {
     const { cenario, avaliacao } = estado()
     expect(cenario.lanca.comprimentoM).toBe(17.7)
     expect(avaliacao.geometria.raioM).toBeCloseTo(8, 6)
     expect(avaliacao.capacidade.capacidadeKg).toBe(7500)
     expect(cenario.cabo.numeroDePernas).toBe(6)
     expect(avaliacao.status).toBe('sem_dado')
-    expect(avaliacao.motivosSemDado).toHaveLength(1)
-    expect(avaliacao.motivosSemDado[0]).toContain('Massa linear do cabo')
+    expect(avaliacao.motivosSemDado).toHaveLength(2)
+    expect(avaliacao.motivosSemDado.join(' ')).toContain('Massa linear do cabo')
+    expect(avaliacao.motivosSemDado.join(' ')).toContain('Massa da lingada')
   })
 
-  it('a avaliação é sempre derivada do cenário: informar a massa linear leva a OK', () => {
+  it('a avaliação é sempre derivada do cenário: informar as massas do cabo e da lingada leva a OK', () => {
     estado().atualizarCenario((c) => {
       c.cabo.massaLinearKgM = 1.1
+      c.acessorios.massaLingadaKg = 0
     })
     expect(estado().avaliacao.status).toBe('ok')
   })

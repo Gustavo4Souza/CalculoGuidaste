@@ -70,7 +70,8 @@ export interface ParametrosDoCenario {
   }
 
   acessorios: {
-    massaLingadaKg: number
+    /** null = não informada → "sem dado". Içamento sem lingada: informe 0. */
+    massaLingadaKg: number | null
     /** Distância vertical do gancho até o topo da carga (lingada + balancim), em m. */
     alturaLingadaM: number
     usaBalancim: boolean

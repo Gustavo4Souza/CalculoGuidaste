@@ -23,6 +23,7 @@ const orcamento: Orcamento = { id: 'o1', projetoId: 'p1', nome: 'Orçamento A', 
 /** MD-300L 17,70 m, raio 8 m, frontal (7.500 kg na tabela), 6.000 kg, cabo informado à mão (0 kg). */
 function parametros(alterar?: (p: ParametrosDoCenario) => void): ParametrosDoCenario {
   const p = parametrosIniciais(MD)
+  p.acessorios.massaLingadaKg = 0
   p.carga.pesoKg = 6000
   p.cabo.massaSobrescritaKg = 0
   alterar?.(p)

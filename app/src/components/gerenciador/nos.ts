@@ -58,6 +58,7 @@ export function noDoMotivo(motivo: string, jibAtivo: boolean): IdNo {
   if (/^(Comprimento de lança|Ângulo da lança .* fora do limite mecânico)/.test(motivo)) return 'lanca'
   if (/^Giro /.test(motivo)) return 'giro'
   if (/^Sapata /.test(motivo)) return 'sapatas'
+  if (/^Massa da lingada/.test(motivo)) return 'acessorios'
   if (/JIB/.test(motivo)) return 'jib'
   if (/^(Cabo com|Nº de pernas|Massa linear|Massa do moitão)/.test(motivo)) return 'cabo'
   return jibAtivo ? 'jib' : 'lanca'
@@ -114,7 +115,7 @@ export function mensagemDoNo(no: IdNo): string {
     case 'carga':
       return 'Peso e dimensões da peça a içar. O centro de gravidade é medido a partir do centro geométrico da carga.'
     case 'acessorios':
-      return 'Lingada e balancim entram no somatório de cargas, que é o valor comparado com a tabela.'
+      return 'Lingada e balancim entram no somatório de cargas. Sem a massa da lingada (0 se não usar), a operação não é validada.'
     case 'limites':
       return 'Limite de utilização definido pelo engenheiro: acima dele o resultado vira "Atenção".'
     case 'ambiente':

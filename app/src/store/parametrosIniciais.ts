@@ -62,7 +62,7 @@ export function parametrosIniciais(ctx: ContextoDoGuindaste): ParametrosDoCenari
       alturaM: 1,
       centroDeGravidade: { dx: 0, dy: 0, dz: 0 },
     },
-    acessorios: { massaLingadaKg: 0, alturaLingadaM: 1, usaBalancim: false, massaBalancimKg: 0 },
+    acessorios: { massaLingadaKg: null, alturaLingadaM: 1, usaBalancim: false, massaBalancimKg: 0 },
     alturaIcamentoNecessariaM: null,
     limiteUtilizacaoPercentual: 100,
     ambiente: { ventoMaximoMS: null, pressaoAdmissivelSoloKgfCm2: null },

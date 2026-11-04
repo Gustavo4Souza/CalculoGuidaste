@@ -200,7 +200,11 @@ export function avaliarCenario(p: ParametrosDoCenario, ctx: ContextoDoGuindaste)
 
   // --- Somatório de cargas (RF09/RF10/RF20) ---------------------------------
   const itens: ItemDoSomatorio[] = [{ descricao: 'Carga içada', massaKg: p.carga.pesoKg, origem: 'informado' }]
-  itens.push({ descricao: 'Lingada', massaKg: p.acessorios.massaLingadaKg, origem: 'informado' })
+  if (p.acessorios.massaLingadaKg !== null) {
+    itens.push({ descricao: 'Lingada', massaKg: p.acessorios.massaLingadaKg, origem: 'informado' })
+  } else {
+    motivos.push('Massa da lingada não informada — informe o valor (0 se o içamento não usa lingada).')
+  }
 
   if (p.cabo.massaSobrescritaKg !== null) {
     itens.push({ descricao: 'Cabo de içamento (valor manual)', massaKg: p.cabo.massaSobrescritaKg, origem: 'sobrescrito' })

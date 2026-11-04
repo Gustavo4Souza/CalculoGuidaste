@@ -14,6 +14,9 @@ aliases:
 > [!danger] Estas regras não podem ser quebradas
 > Todo resultado do simulador vira decisão de içamento. Qualquer mudança no motor de cálculo precisa respeitar as regras abaixo e vir com teste usando valores **reais** das tabelas.
 
+> [!important] Massa da lingada (04/11/2026)
+> Sem massa da lingada informada, o status é `sem_dado`. Içamento sem lingada: informe 0.
+
 ## 1. Regra de ouro (RF17)
 
 | Situação | Resultado |
