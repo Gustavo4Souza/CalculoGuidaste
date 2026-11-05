@@ -1109,3 +1109,32 @@ test('a página mostra um aviso de carregamento antes de o aplicativo abrir', as
   const html = await (await page.request.get('/')).text()
   expect(html).toContain('Carregando o simulador')
 })
+
+test('em tela estreita nada vaza na horizontal e a cena continua visível', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/simulacao')
+  await expect(page.getByTestId('legenda-mapa')).toBeAttached()
+  const { rolavel, visivel, resultado } = await page.evaluate(() => ({
+    rolavel: document.documentElement.scrollWidth,
+    visivel: document.documentElement.clientWidth,
+    resultado: document.querySelector('.painel-tarefas')!.getBoundingClientRect().right,
+  }))
+  expect(rolavel).toBeLessThanOrEqual(visivel)
+  expect(resultado).toBeLessThanOrEqual(visivel)
+  const cena = await page.locator('.viewport').boundingBox()
+  expect(cena?.width).toBeGreaterThanOrEqual(340)
+  expect(cena?.height).toBeGreaterThanOrEqual(300)
+
+  // Árvore e resultado são alcançáveis rolando a própria página, como faria o usuário (a roda não pode ficar sobre a cena).
+  await page.mouse.move(5, 5)
+  await page.mouse.wheel(0, 100000)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  await expect(page.locator('.barra-status')).toBeInViewport()
+  const ultimoNo = page.getByRole('navigation', { name: 'Árvore do cenário' }).getByRole('button', { name: /^Ambiente/ })
+  const veredito = page.locator('.resultado .status-chip--semdado')
+  for (const alvo of [ultimoNo, veredito]) {
+    const y = await alvo.evaluate((e) => e.getBoundingClientRect().top + window.scrollY)
+    const alturaDaPagina = await page.evaluate(() => document.documentElement.scrollHeight)
+    expect(y).toBeLessThan(alturaDaPagina)
+  }
+})

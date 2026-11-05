@@ -2021,3 +2021,77 @@ label.checkbox--desabilitado {
     text-align: left;
   }
 }
+
+@media (max-width: 760px) {
+  /* Tela estreita: um painel depois do outro, com rolagem da página em vez de colunas. */
+  html,
+  body,
+  #root {
+    height: auto;
+    overflow: visible;
+  }
+  .app {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .app-main,
+  .area-simulacao:not(.area-simulacao--oculta),
+  .area-simulacao__trabalho {
+    height: auto;
+    min-height: 0;
+    flex: none;
+  }
+  .area-tela {
+    height: auto;
+    overflow: visible;
+  }
+  .area-trabalho {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+  .area-trabalho > * {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+    border-left: 0;
+    border-right: 0;
+  }
+  .viewport {
+    order: -1;
+    width: 100%;
+    height: 60vh;
+    min-height: 320px;
+    overflow: hidden;
+  }
+  /* A dica de arrasto cobriria quase toda a cena; os campos fazem o mesmo. */
+  .cena-3d__dica {
+    display: none;
+  }
+  .barra-vista {
+    left: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    transform: none;
+  }
+  .barra-titulo,
+  .cm-faixa,
+  .etapas ol,
+  .barra-status {
+    overflow-x: auto;
+  }
+  .app {
+    width: 100%;
+    overflow-x: clip;
+  }
+  .barra-titulo,
+  .area-trabalho > * {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .etapas ol {
+    flex-basis: 100%;
+  }
+}

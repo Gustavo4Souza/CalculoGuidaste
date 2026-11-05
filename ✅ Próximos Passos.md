@@ -72,6 +72,7 @@ aliases:
 - [x] Tamanhos mínimos e movimento reduzido (tarefa 16) — 04/11/2026
 - [x] Repetições removidas (tarefa 17) — 04/11/2026
 - [x] Indicador de carregamento (tarefa 18) — 04/11/2026
+- [x] Layout em telas estreitas (tarefa 19) — 04/11/2026
 
 ## Relacionado
 

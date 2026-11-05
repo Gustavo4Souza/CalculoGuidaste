@@ -56,6 +56,7 @@ Uma linha por marco, da mais recente para a mais antiga.
 - **04/11/2026** — Tarefa 16: seletor kg/t com 24 px, texto mínimo de 12 px e inércia da câmera desligada com movimento reduzido.
 - **04/11/2026** — Tarefa 17: aba Guindaste vira Equipamento, Avançar some na última etapa e o contexto não se repete com cenário salvo.
 - **04/11/2026** — Tarefa 18: aviso de carregamento enquanto o aplicativo abre.
+- **04/11/2026** — Tarefa 19: layout empilhado em telas estreitas. 213 unitários + 35 e2e.
 
 ## Relacionado
 

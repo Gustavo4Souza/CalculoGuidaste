@@ -116,6 +116,10 @@ O fluxo e o cenário em edição ficam em um rascunho no sessionStorage: recarre
 
 Texto inválido ou fora da faixa não altera o cenário e mostra o motivo junto do campo, em vez de corrigir sem avisar.
 
+## Layout em telas estreitas (tarefa 19) (04/11/2026)
+
+Abaixo de 760 px, cena, árvore e resultado ficam empilhados e a página rola. A dica de arrasto some nessa largura, pois cobriria a cena.
+
 ## Relacionado
 
 - [[⚖️ Regras de Negócio]]
