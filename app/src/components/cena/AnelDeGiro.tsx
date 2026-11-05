@@ -77,7 +77,7 @@ export function AnelDeGiro({
 
       <Line points={referencia} color={COR_GIRO} lineWidth={1} dashed dashSize={0.3} gapSize={0.2} />
       {Math.abs(giroGraus) > 0.05 && <Line points={arcoGiro} color={COR_GIRO} lineWidth={1.5} />}
-      <Html style={SEM_PONTEIRO} position={posicaoRotulo} center distanceFactor={22} zIndexRange={[20, 0]}>
+      <Html style={SEM_PONTEIRO} position={posicaoRotulo} center zIndexRange={[20, 0]}>
         <div className="cena-3d__cota cena-3d__cota--giro">giro {giroGraus.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}°</div>
       </Html>
 
@@ -92,7 +92,7 @@ export function AnelDeGiro({
             gapSize={0.2}
           />
           {f.rotulo && (
-            <Html style={SEM_PONTEIRO} position={pontoNoChao(raioM + 4.6, f.angulo)} center distanceFactor={22} zIndexRange={[20, 0]}>
+            <Html style={SEM_PONTEIRO} position={pontoNoChao(raioM + 4.6, f.angulo)} center zIndexRange={[20, 0]}>
               <div className="cena-3d__cota cena-3d__cota--setor">
                 {f.angulo}° · {f.rotulo}
               </div>

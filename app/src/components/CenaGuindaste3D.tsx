@@ -348,7 +348,7 @@ export function CenaGuindaste3D({
                     />
                   </mesh>
                 ))}
-                <Html style={SEM_PONTEIRO} position={posicaoRotuloJIB} center distanceFactor={22}>
+                <Html style={SEM_PONTEIRO} position={posicaoRotuloJIB} center>
                   <div className="cena-3d__rotulo cena-3d__rotulo--jib">
                     JIB {cenario.jib.comprimentoM.toFixed(1)} m · {cenario.jib.anguloGraus.toFixed(1)}°
                   </div>
@@ -357,7 +357,7 @@ export function CenaGuindaste3D({
             )}
 
             {mostrarCotas && (
-              <Html style={SEM_PONTEIRO} position={posicaoCotaComprimento} center distanceFactor={22} zIndexRange={[20, 0]}>
+              <Html style={SEM_PONTEIRO} position={posicaoCotaComprimento} center zIndexRange={[20, 0]}>
                 <div className="cena-3d__cota cena-3d__cota--comprimento">
                   L = {L.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m
                   {usaJIB ? ' (exigida pelo JIB)' : ''}

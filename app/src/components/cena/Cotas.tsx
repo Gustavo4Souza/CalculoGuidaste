@@ -61,7 +61,7 @@ function CotaLinear({
       <Line points={[de, ate]} color={cor} lineWidth={1.5} dashed={tracejada} dashSize={0.5} gapSize={0.3} />
       <Line points={tracoDe} color={cor} lineWidth={1.5} />
       <Line points={tracoAte} color={cor} lineWidth={1.5} />
-      <Html style={SEM_PONTEIRO} position={meio} center distanceFactor={22} zIndexRange={[20, 0]}>
+      <Html style={SEM_PONTEIRO} position={meio} center zIndexRange={[20, 0]}>
         <div className={`cena-3d__cota ${classe ?? ''}`}>{texto}</div>
       </Html>
     </group>
@@ -137,7 +137,7 @@ export function Cotas({
       />
       <Line points={referenciaHorizontal} color={COR_COTA} lineWidth={1} dashed dashSize={0.3} gapSize={0.2} />
       <Line points={arco} color={COR_COTA} lineWidth={1.5} />
-      <Html style={SEM_PONTEIRO} position={posicaoRotuloAngulo} center distanceFactor={22} zIndexRange={[20, 0]}>
+      <Html style={SEM_PONTEIRO} position={posicaoRotuloAngulo} center zIndexRange={[20, 0]}>
         <div className="cena-3d__cota cena-3d__cota--angulo">α = {fmt(anguloGraus, 1)}°</div>
       </Html>
       {alturaIcamentoM !== null && (

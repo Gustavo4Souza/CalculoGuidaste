@@ -68,7 +68,7 @@ export function Sapatas({
               <meshBasicMaterial transparent opacity={0} depthWrite={false} />
             </mesh>
             {(ativa || !naMaxima) && (
-              <Html style={SEM_PONTEIRO} position={[x, 0.9, z]} center distanceFactor={22} zIndexRange={[20, 0]}>
+              <Html style={SEM_PONTEIRO} position={[x, 0.9, z]} center zIndexRange={[20, 0]}>
                 <div className={`cena-3d__cota ${naMaxima ? '' : 'cena-3d__cota--alerta'}`}>
                   {extensao.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m
                 </div>

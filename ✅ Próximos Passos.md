@@ -67,6 +67,7 @@ aliases:
 - [x] Mapa sem depender só de cor (tarefa 11) — 04/11/2026
 - [x] Sem termos internos na tela (tarefa 12) — 04/11/2026
 - [x] Filtros e tabela na etapa Guindaste (tarefa 13) — 04/11/2026
+- [x] Cotas legíveis em qualquer tela (tarefa 14) — 04/11/2026
 
 ## Relacionado
 

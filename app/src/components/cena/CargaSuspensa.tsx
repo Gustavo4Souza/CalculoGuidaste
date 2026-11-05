@@ -102,7 +102,7 @@ export function CargaSuspensa({
         <sphereGeometry args={[0.14, 16, 16]} />
         <meshBasicMaterial color="#c62828" depthTest={false} />
       </mesh>
-      <Html style={SEM_PONTEIRO} position={posicaoCG} center distanceFactor={22} zIndexRange={[20, 0]}>
+      <Html style={SEM_PONTEIRO} position={posicaoCG} center zIndexRange={[20, 0]}>
         <div className="cena-3d__cota cena-3d__cota--cg">CG</div>
       </Html>
 
