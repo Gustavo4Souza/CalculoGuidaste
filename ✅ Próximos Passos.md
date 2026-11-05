@@ -70,6 +70,7 @@ aliases:
 - [x] Cotas legíveis em qualquer tela (tarefa 14) — 04/11/2026
 - [x] Descrição em texto da cena 3D (tarefa 15) — 04/11/2026
 - [x] Tamanhos mínimos e movimento reduzido (tarefa 16) — 04/11/2026
+- [x] Repetições removidas (tarefa 17) — 04/11/2026
 
 ## Relacionado
 

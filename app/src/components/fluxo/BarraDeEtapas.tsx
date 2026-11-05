@@ -1,3 +1,4 @@
+import { useProjetosStore } from '../../store/useProjetosStore'
 import { Check, ChevronLeft, ChevronRight, Lock } from 'lucide-react'
 import { ETAPAS_NUMERADAS, ORDEM_ETAPAS } from '../../store/etapas'
 import { useFluxoStore } from '../../store/useFluxoStore'
@@ -14,6 +15,7 @@ export function BarraDeEtapas() {
   const orcamentoAtivo = useFluxoStore((s) => s.orcamentoAtivo)
   const livre = useFluxoStore((s) => s.livre)
   const irPara = useFluxoStore((s) => s.irPara)
+  const cenarioAberto = useProjetosStore((s) => s.aberto !== null)
   const situacao = useSituacaoDasEtapas()
   const indice = ORDEM_ETAPAS.indexOf(etapa)
   const anterior = ORDEM_ETAPAS[indice - 1]
@@ -47,27 +49,32 @@ export function BarraDeEtapas() {
         })}
       </ol>
 
-      <span className="etapas__contexto" title="Orçamento em que você está trabalhando">
-        {orcamentoAtivo
-          ? `${orcamentoAtivo.projeto.cliente} › ${orcamentoAtivo.orcamento.nome}`
-          : livre
-            ? 'Simulação livre — o projeto é criado ao salvar'
-            : 'Sem projeto'}
-      </span>
+      {/* Com cenário salvo, a barra de título já mostra projeto, orçamento e cenário. */}
+      {!cenarioAberto && (
+        <span className="etapas__contexto" title="Orçamento em que você está trabalhando">
+          {orcamentoAtivo
+            ? `${orcamentoAtivo.projeto.cliente} › ${orcamentoAtivo.orcamento.nome}`
+            : livre
+              ? 'Simulação livre — o projeto é criado ao salvar'
+              : 'Sem projeto'}
+        </span>
+      )}
 
       <div className="etapas__navegacao">
         <button type="button" className="comando" disabled={!anterior} onClick={() => anterior && irPara(anterior)}>
           <ChevronLeft size={14} aria-hidden="true" /> Voltar
         </button>
-        <button
-          type="button"
-          className="comando comando--destaque"
-          disabled={!proxima || !situacao[proxima].liberada}
-          title={proxima && !situacao[proxima].liberada ? situacao[proxima].motivo : undefined}
-          onClick={() => proxima && irPara(proxima)}
-        >
-          Avançar <ChevronRight size={14} aria-hidden="true" />
-        </button>
+        {proxima && (
+          <button
+            type="button"
+            className="comando comando--destaque"
+            disabled={!situacao[proxima].liberada}
+            title={situacao[proxima].liberada ? undefined : situacao[proxima].motivo}
+            onClick={() => irPara(proxima)}
+          >
+            Avançar <ChevronRight size={14} aria-hidden="true" />
+          </button>
+        )}
       </div>
     </nav>
   )

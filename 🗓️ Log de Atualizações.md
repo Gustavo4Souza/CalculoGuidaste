@@ -54,6 +54,7 @@ Uma linha por marco, da mais recente para a mais antiga.
 - **04/11/2026** — Tarefa 14: rótulos da cena 3D com tamanho fixo, sem encolher com a distância da câmera.
 - **04/11/2026** — Tarefa 15: leitor de tela recebe a descrição do guindaste, da lança e do resultado.
 - **04/11/2026** — Tarefa 16: seletor kg/t com 24 px, texto mínimo de 12 px e inércia da câmera desligada com movimento reduzido.
+- **04/11/2026** — Tarefa 17: aba Guindaste vira Equipamento, Avançar some na última etapa e o contexto não se repete com cenário salvo.
 
 ## Relacionado
 

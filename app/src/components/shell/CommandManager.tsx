@@ -47,7 +47,7 @@ function GrupoComandos({ titulo, children }: { titulo: string; children: ReactNo
 }
 
 const ABAS: { id: AbaComandos; rotulo: string }[] = [
-  { id: 'guindaste', rotulo: 'Guindaste' },
+  { id: 'guindaste', rotulo: 'Equipamento' },
   { id: 'avaliar', rotulo: 'Avaliar' },
 ]
 

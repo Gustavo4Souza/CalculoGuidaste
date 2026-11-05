@@ -1098,3 +1098,9 @@ test('tamanhos mínimos: alvo de 24 px no seletor de unidade e texto de 12 px', 
   )
   expect(pequenos).toEqual([])
 })
+
+test('sem repetições: etapa e aba com nomes diferentes', async ({ page }) => {
+  await page.goto('/#/simulacao')
+  await expect(page.getByRole('tab', { name: 'Equipamento' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Guindaste' })).toHaveCount(0)
+})
