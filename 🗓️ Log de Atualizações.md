@@ -52,6 +52,7 @@ Uma linha por marco, da mais recente para a mais antiga.
 - **04/11/2026** — Tarefa 12: códigos de requisito, nomes de componentes e caminhos de arquivo saíram da interface.
 - **04/11/2026** — Tarefa 13: filtro por guindaste, opção de só ver as configurações com todos os dados e visão em tabela.
 - **04/11/2026** — Tarefa 14: rótulos da cena 3D com tamanho fixo, sem encolher com a distância da câmera.
+- **04/11/2026** — Tarefa 15: leitor de tela recebe a descrição do guindaste, da lança e do resultado.
 
 ## Relacionado
 

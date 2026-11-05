@@ -68,6 +68,7 @@ aliases:
 - [x] Sem termos internos na tela (tarefa 12) — 04/11/2026
 - [x] Filtros e tabela na etapa Guindaste (tarefa 13) — 04/11/2026
 - [x] Cotas legíveis em qualquer tela (tarefa 14) — 04/11/2026
+- [x] Descrição em texto da cena 3D (tarefa 15) — 04/11/2026
 
 ## Relacionado
 

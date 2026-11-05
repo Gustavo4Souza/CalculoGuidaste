@@ -1,3 +1,4 @@
+import { descricaoDaCena } from './cena/descricaoDaCena'
 import { useInterfaceStore } from '../store/useInterfaceStore'
 import { useSimulacaoStore } from '../store/useSimulacaoStore'
 import { CenaGuindaste3D } from './CenaGuindaste3D'
@@ -35,8 +36,11 @@ export function Simulador() {
     <div className="area-trabalho">
       <PainelGerenciador />
 
-      <section className="viewport" aria-label="Visualização 3D do guindaste">
+      <section className="viewport" aria-label="Visualização 3D do guindaste" aria-describedby="descricao-da-cena">
         <BarraDeVista />
+        <p id="descricao-da-cena" className="visualmente-oculto">
+          {descricaoDaCena(cenario, avaliacao)}
+        </p>
         {/* Um erro na cena 3D não derruba o gerenciador nem o resultado. */}
         <LimiteDeErro onde="a cena 3D" compacto>
           <CenaGuindaste3D corDestaque={CORES_STATUS[avaliacao.status]} vista={vista} mapa={mostrarMapa ? mapa : null} />
