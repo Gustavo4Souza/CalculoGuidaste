@@ -5,9 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Guindastes Ribas — Simulador de Tabela de Carga</title>
+    <style>
+      .carregando {
+        margin: 40vh 0 0;
+        text-align: center;
+        font: 16px system-ui, sans-serif;
+        color: #46505a;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <p class="carregando" role="status">Carregando o simulador…</p>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

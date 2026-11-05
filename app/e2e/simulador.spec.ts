@@ -1104,3 +1104,8 @@ test('sem repetições: etapa e aba com nomes diferentes', async ({ page }) => {
   await expect(page.getByRole('tab', { name: 'Equipamento' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Guindaste' })).toHaveCount(0)
 })
+
+test('a página mostra um aviso de carregamento antes de o aplicativo abrir', async ({ page }) => {
+  const html = await (await page.request.get('/')).text()
+  expect(html).toContain('Carregando o simulador')
+})
