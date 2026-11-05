@@ -43,7 +43,7 @@ export function BarraDeVista() {
           type="button"
           className="barra-vista__botao"
           aria-pressed={mostrarMapa}
-          title="Mapa da área de operação no chão (RF22): OK, atenção, NOK e sem dado em cada posição"
+          title="Mapa da área de operação no chão: OK, atenção, NOK e sem dado em cada posição"
           onClick={alternarMapa}
         >
           <IconeMapa size={15} aria-hidden="true" />

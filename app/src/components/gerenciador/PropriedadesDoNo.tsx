@@ -89,7 +89,7 @@ export function PropriedadesDoNo({ no }: { no: IdNo }) {
                 checked={cenario.jib.ativo}
                 onChange={(e) => definirJIB({ ativo: e.target.checked })}
               />
-              Usar lança JIB (RF12)
+              Usar lança JIB
             </label>
             {!jibDisponivel && <p className="pm-nota">JIB desligado para o {guindaste.nome} até a confirmação da Ribas.</p>}
           </Grupo>

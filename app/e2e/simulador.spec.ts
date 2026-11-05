@@ -1057,4 +1057,14 @@ test('trocar de etapa leva o foco ao título e atualiza a aba; o primeiro Tab of
   await page.getByRole('button', { name: /^Novo projeto/ }).click()
   await expect(page).toHaveTitle('1. Projeto — Guindastes Ribas')
   await expect(page.getByRole('heading', { name: 'Projeto', level: 2 })).toBeFocused()
+})
+
+test('a tela não expõe termos internos do projeto', async ({ page }) => {
+  await page.goto('/#/simulacao')
+  await expect(page.getByTestId('legenda-mapa')).toBeVisible()
+  const textos = await page.evaluate(() => [
+    document.body.innerText,
+    ...[...document.querySelectorAll('[title],[aria-label]')].flatMap((e) => [e.getAttribute('title') ?? '', e.getAttribute('aria-label') ?? '']),
+  ])
+  expect(textos.filter((t) => /RF\d+|FeatureManager|PropertyManager|CommandManager|data\/especificacoes/.test(t))).toEqual([])
 })

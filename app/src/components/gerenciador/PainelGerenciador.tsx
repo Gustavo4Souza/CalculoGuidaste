@@ -165,7 +165,7 @@ export function PainelGerenciador() {
           role="tab"
           aria-selected={edicao === null}
           className="gerenciador__aba"
-          title="FeatureManager — árvore do cenário"
+          title="Árvore do cenário"
           onClick={confirmar}
         >
           <ListTree size={16} aria-hidden="true" />
@@ -176,7 +176,7 @@ export function PainelGerenciador() {
           role="tab"
           aria-selected={edicao !== null}
           className="gerenciador__aba"
-          title="PropertyManager — propriedades do nó"
+          title="Propriedades do item selecionado"
           onClick={() => editarNo(edicao?.no ?? 'lanca')}
         >
           <SlidersHorizontal size={16} aria-hidden="true" />

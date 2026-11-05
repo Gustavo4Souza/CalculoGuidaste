@@ -425,7 +425,7 @@ export function CenaGuindaste3D({
         sapata → extensão · fora do modelo → câmera.{' '}
         <span
           className="cena-3d__fontes"
-          title="Medidas do desenho que não constam nas fichas ficam marcadas como aproximadas em data/especificacoes"
+          title="Medidas do desenho que não constam nas fichas ficam marcadas como aproximadas (≈)"
         >
           Desenho: {fontes.ficha} medidas da ficha, {fontes.aproximadas} aproximadas (≈)
         </span>

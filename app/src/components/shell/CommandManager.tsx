@@ -72,7 +72,7 @@ export function CommandManager() {
 
   return (
     <div className="command-manager">
-      <div className="cm-abas" role="tablist" aria-label="CommandManager">
+      <div className="cm-abas" role="tablist" aria-label="Comandos">
         {ABAS.map((a) => (
           <button
             key={a.id}
@@ -110,7 +110,7 @@ export function CommandManager() {
               <BotaoComando
                 rotulo="Lança JIB"
                 Icone={Spline}
-                dica="Liga/desliga a lança JIB (RF12): a lança principal vai ao comprimento exigido pela tabela de JIB"
+                dica="Liga/desliga a lança JIB: a lança principal vai ao comprimento exigido pela tabela de JIB"
                 pressionado={cenario.jib.ativo}
                 desabilitadoPorque={jibDisponivel ? undefined : `JIB desligado para o ${guindaste.nome} até a confirmação da Ribas`}
                 aoClicar={() => definirJIB({ ativo: !cenario.jib.ativo })}

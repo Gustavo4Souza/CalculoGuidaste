@@ -24,7 +24,7 @@ export function BuscaReversa() {
 
   return (
     <section className="busca-reversa">
-      <h2>Qual guindaste eu preciso? (RF05/RF15)</h2>
+      <h2>Qual guindaste eu preciso?</h2>
       <label>
         Peso a içar (kg)
         <input type="number" min={0} step={100} value={buscaPesoKg || ''} onChange={onChangePeso} />
@@ -66,7 +66,7 @@ export function BuscaReversa() {
       )}
 
       <p className="rf-note">
-        Lista ordenada por menor guindaste primeiro (capacidade nominal) — critério econômico do RF15, não o maior
+        Lista ordenada por menor guindaste primeiro (capacidade nominal) — critério econômico, não o maior
         guindaste disponível.
       </p>
     </section>

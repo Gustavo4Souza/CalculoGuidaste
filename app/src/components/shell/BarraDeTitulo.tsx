@@ -156,7 +156,7 @@ export function BarraDeTitulo() {
         {comandos.alterado && <span className="barra-titulo__alterado"> ● alterações não salvas</span>}
       </div>
 
-      <div className="barra-titulo__direita" role="group" aria-label="Unidade de massa (RF14)">
+      <div className="barra-titulo__direita" role="group" aria-label="Unidade de massa">
         <span className="barra-titulo__rotulo">Massa</span>
         <div className="segmentado">
           {(['kg', 't'] as const).map((u) => (
