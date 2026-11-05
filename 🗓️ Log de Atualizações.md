@@ -50,6 +50,7 @@ Uma linha por marco, da mais recente para a mais antiga.
 - **04/11/2026** — Tarefa 10: foco no título da etapa, título da aba por etapa e link para pular a navegação.
 - **04/11/2026** — Tarefa 11: trama em X nas posições NOK e resumo em texto do mapa na legenda.
 - **04/11/2026** — Tarefa 12: códigos de requisito, nomes de componentes e caminhos de arquivo saíram da interface.
+- **04/11/2026** — Tarefa 13: filtro por guindaste, opção de só ver as configurações com todos os dados e visão em tabela.
 
 ## Relacionado
 

@@ -66,6 +66,7 @@ aliases:
 - [x] Foco, título e atalho de teclado (tarefa 10) — 04/11/2026
 - [x] Mapa sem depender só de cor (tarefa 11) — 04/11/2026
 - [x] Sem termos internos na tela (tarefa 12) — 04/11/2026
+- [x] Filtros e tabela na etapa Guindaste (tarefa 13) — 04/11/2026
 
 ## Relacionado
 

@@ -1735,6 +1735,7 @@ label.checkbox--desabilitado {
 }
 .tela__barra {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
   gap: 20px;
@@ -1924,6 +1925,29 @@ label.checkbox--desabilitado {
   flex-direction: row;
   align-items: center;
   gap: 8px;
+}
+.sugestoes-tabela__rolagem {
+  overflow-x: auto;
+}
+.sugestoes-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.sugestoes-tabela th,
+.sugestoes-tabela td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .sugestao .comando {
   justify-content: center;

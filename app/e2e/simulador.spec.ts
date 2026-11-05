@@ -1035,8 +1035,8 @@ test('recarregar a página mantém a etapa e o que foi digitado', async ({ page 
   await expect(page).toHaveURL(/#\/carga$/)
   await expect(page.getByLabel(/^Peso da carga/)).toHaveValue('9000')
   await expect(page.getByLabel(/^Raio necessário/)).toHaveValue('7,50')
-})
-
+})
+
 test('valor fora da faixa é explicado e não muda o cenário', async ({ page }) => {
   await page.goto('/#/simulacao')
   await editar(page, 'Carga')
@@ -1046,8 +1046,8 @@ test('valor fora da faixa é explicado e não muda o cenário', async ({ page })
   await expect(page.getByRole('alert').filter({ hasText: 'O valor mínimo é 0.' })).toBeVisible()
   await peso.blur()
   await expect(peso).toHaveValue('6000')
-})
-
+})
+
 test('trocar de etapa leva o foco ao título e atualiza a aba; o primeiro Tab oferece pular a navegação', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('Início — Guindastes Ribas')
@@ -1057,8 +1057,8 @@ test('trocar de etapa leva o foco ao título e atualiza a aba; o primeiro Tab of
   await page.getByRole('button', { name: /^Novo projeto/ }).click()
   await expect(page).toHaveTitle('1. Projeto — Guindastes Ribas')
   await expect(page.getByRole('heading', { name: 'Projeto', level: 2 })).toBeFocused()
-})
-
+})
+
 test('a tela não expõe termos internos do projeto', async ({ page }) => {
   await page.goto('/#/simulacao')
   await expect(page.getByTestId('legenda-mapa')).toBeVisible()
@@ -1067,4 +1067,20 @@ test('a tela não expõe termos internos do projeto', async ({ page }) => {
     ...[...document.querySelectorAll('[title],[aria-label]')].flatMap((e) => [e.getAttribute('title') ?? '', e.getAttribute('aria-label') ?? '']),
   ])
   expect(textos.filter((t) => /RF\d+|FeatureManager|PropertyManager|CommandManager|data\/especificacoes/.test(t))).toEqual([])
+})
+
+test('etapa Guindaste: filtrar por guindaste e ver como tabela', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Novo projeto/ }).click()
+  await page.getByLabel(/^Cliente/).fill('Cliente')
+  await page.getByLabel(/^Obra/).fill('Obra')
+  await page.getByRole('button', { name: /Criar projeto e continuar/ }).click()
+  await page.getByLabel(/^Peso da carga/).fill('9000')
+  await page.getByLabel(/^Raio necessário/).fill('7,5')
+  await page.getByRole('button', { name: /Ver guindastes viáveis/ }).click()
+
+  await page.locator('.tela__barra label', { hasText: /^Guindaste/ }).locator('select').selectOption('MD-300L')
+  await expect(page.getByRole('region', { name: 'TM-130' })).toHaveCount(0)
+  await page.getByLabel('Ver como').selectOption('tabela')
+  await expect(page.locator('.sugestoes-tabela')).toContainText('9.450 kg')
 })

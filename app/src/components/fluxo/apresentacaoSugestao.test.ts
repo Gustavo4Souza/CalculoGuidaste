@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { StatusDoCenario } from '../../types/cenario'
-import { margemDaConfiguracao, ordenarPorMargem, valorParcial, textoDoBotaoDeUso } from './apresentacaoSugestao'
+import { filtrarSugestoes, margemDaConfiguracao, ordenarPorMargem, valorParcial, textoDoBotaoDeUso } from './apresentacaoSugestao'
 
 describe('cartão de configuração não validada', () => {
   it('marca somatório e utilização como parciais quando falta dado', () => {
@@ -34,5 +34,22 @@ describe('margem das configurações', () => {
   it('ordena pela maior margem e deixa quem não tem margem no fim, na ordem original', () => {
     const lista = [s('sem_dado', 50, 'a'), s('ok', 99, 'b'), s('nok', 120, 'c'), s('ok', 70, 'd')]
     expect(ordenarPorMargem(lista).map((x) => x.nome)).toEqual(['d', 'b', 'a', 'c'])
+  })
+})
+
+describe('filtro das configurações', () => {
+  const s = (guindasteId: string, status: StatusDoCenario) => ({ guindasteId, avaliacao: { status } })
+  const lista = [s('TM-130', 'sem_dado'), s('MD-300L', 'ok'), s('MD-300L', 'nok')]
+
+  it('sem filtro, esconde só as reprovadas', () => {
+    expect(filtrarSugestoes(lista, { guindaste: 'todos', mostrarReprovadas: false, soValidadas: false })).toHaveLength(2)
+  })
+
+  it('filtra por guindaste', () => {
+    expect(filtrarSugestoes(lista, { guindaste: 'TM-130', mostrarReprovadas: true, soValidadas: false })).toEqual([lista[0]])
+  })
+
+  it('"só validadas" esconde as que ainda não têm todos os dados', () => {
+    expect(filtrarSugestoes(lista, { guindaste: 'todos', mostrarReprovadas: false, soValidadas: true })).toEqual([lista[1]])
   })
 })

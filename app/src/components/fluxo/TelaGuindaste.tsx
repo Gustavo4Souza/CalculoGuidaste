@@ -7,7 +7,7 @@ import { baseDoPedido, frotaParaSugestao, useFluxoStore } from '../../store/useF
 import { formatarMassa, formatarPercentual, useInterfaceStore } from '../../store/useInterfaceStore'
 import { useSimulacaoStore } from '../../store/useSimulacaoStore'
 import { ROTULO_STATUS_CURTO } from '../projetos/rotulos'
-import { margemDaConfiguracao, ordenarPorMargem, textoDoBotaoDeUso, valorParcial } from './apresentacaoSugestao'
+import { filtrarSugestoes, margemDaConfiguracao, ordenarPorMargem, textoDoBotaoDeUso, valorParcial } from './apresentacaoSugestao'
 
 const m = (v: number) => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`
 const graus = (v: number) => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}°`
@@ -86,6 +86,63 @@ function CartaoDaConfiguracao({ s, aoUsar }: { s: SugestaoDeConfiguracao; aoUsar
   )
 }
 
+/** A mesma lista em uma tabela, para comparar muitas configurações de uma vez. */
+function TabelaDeConfiguracoes({ lista, aoUsar }: { lista: SugestaoDeConfiguracao[]; aoUsar: (s: SugestaoDeConfiguracao) => void }) {
+  const unidade = useInterfaceStore((st) => st.unidadeMassa)
+  return (
+    <div className="sugestoes-tabela__rolagem">
+      <table className="sugestoes-tabela">
+        <thead>
+          <tr>
+            <th scope="col">Lança</th>
+            <th scope="col">Área</th>
+            <th scope="col">Situação</th>
+            <th scope="col">Capacidade</th>
+            <th scope="col">Somatório</th>
+            <th scope="col">Utilização</th>
+            <th scope="col">Margem</th>
+            <th scope="col">
+              <span className="visualmente-oculto">Ação</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {lista.map((s) => {
+            const a = s.avaliacao
+            const margem = margemDaConfiguracao(a)
+            const nome = `${s.guindasteId} · lança ${m(s.comprimentoLancaM)} · ${rotuloRegiao(s.regiao)}`
+            return (
+              <tr key={`${s.comprimentoLancaM}-${s.regiao}`}>
+                <td>{m(s.comprimentoLancaM)}</td>
+                <td>{rotuloRegiao(s.regiao)}</td>
+                <td>
+                  <span className={`selo-status selo-status--${a.status}`}>{ROTULO_STATUS_CURTO[a.status]}</span>
+                </td>
+                <td>{a.capacidade.capacidadeKg === null ? 'sem dado' : formatarMassa(a.capacidade.capacidadeKg, unidade)}</td>
+                <td>{valorParcial(formatarMassa(a.somatorio.totalKg, unidade), a.status)}</td>
+                <td>{a.percentualUtilizacao === null ? '—' : valorParcial(formatarPercentual(a.percentualUtilizacao), a.status)}</td>
+                <td className={margem?.apertada ? 'sugestao__margem--apertada' : undefined}>
+                  {margem ? `${formatarPercentual(margem.percentual)}${margem.apertada ? ' · apertada' : ''}` : '—'}
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className={`comando ${a.status === 'sem_dado' ? '' : 'comando--destaque'}`}
+                    aria-label={`${a.status === 'sem_dado' ? 'Completar dados de' : 'Usar'} ${nome}`}
+                    onClick={() => aoUsar(s)}
+                  >
+                    {a.status === 'sem_dado' ? 'Completar' : 'Usar'}
+                  </button>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 /**
  * ③ Guindaste (Épico 18, RF05/RF15): para a carga e o raio da etapa ②, cada
  * configuração candidata da frota avaliada pelo próprio motor
@@ -98,6 +155,9 @@ export function TelaGuindaste() {
   const escolher = useFluxoStore((s) => s.escolherConfiguracao)
   const [mostrarReprovadas, setMostrarReprovadas] = useState(false)
   const [ordem, setOrdem] = useState<'padrao' | 'margem'>('padrao')
+  const [guindasteFiltro, setGuindasteFiltro] = useState('todos')
+  const [soValidadas, setSoValidadas] = useState(false)
+  const [visao, setVisao] = useState<'cartoes' | 'tabela'>('cartoes')
 
   const resultado = useMemo(() => {
     if (raio === null) return null
@@ -125,6 +185,21 @@ export function TelaGuindaste() {
       </header>
 
       <div className="tela__barra">
+        <label className="campo-simples campo-simples--linha">
+          Guindaste
+          <select value={guindasteFiltro} onChange={(e) => setGuindasteFiltro(e.target.value)}>
+            <option value="todos">Todos</option>
+            {porGuindaste.map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="checkbox">
+          <input type="checkbox" checked={soValidadas} onChange={(e) => setSoValidadas(e.target.checked)} />
+          Só com todos os dados
+        </label>
         <label className="checkbox">
           <input type="checkbox" checked={mostrarReprovadas} onChange={(e) => setMostrarReprovadas(e.target.checked)} />
           Mostrar reprovadas ({totalReprovadas})
@@ -136,11 +211,18 @@ export function TelaGuindaste() {
             <option value="margem">Maior margem</option>
           </select>
         </label>
+        <label className="campo-simples campo-simples--linha">
+          Ver como
+          <select value={visao} onChange={(e) => setVisao(e.target.value as 'cartoes' | 'tabela')}>
+            <option value="cartoes">Cartões</option>
+            <option value="tabela">Tabela</option>
+          </select>
+        </label>
       </div>
 
-      {porGuindaste.map((id) => {
+      {porGuindaste.filter((id) => guindasteFiltro === 'todos' || id === guindasteFiltro).map((id) => {
         const { guindaste } = CATALOGO[id]
-        const filtradas = resultado.sugestoes.filter((s) => s.guindasteId === id && (mostrarReprovadas || s.avaliacao.status !== 'nok'))
+        const filtradas = filtrarSugestoes(resultado.sugestoes, { guindaste: id, mostrarReprovadas, soValidadas })
         const lista = ordem === 'margem' ? ordenarPorMargem(filtradas) : filtradas
         const fora = foraDeAlcance(id)
         return (
@@ -152,7 +234,9 @@ export function TelaGuindaste() {
               </small>
             </h3>
             {lista.length === 0 ? (
-              <p className="tela__vazio">Todas as configurações deste guindaste reprovam para esta carga.</p>
+              <p className="tela__vazio">Nenhuma configuração deste guindaste atende aos filtros.</p>
+            ) : visao === 'tabela' ? (
+              <TabelaDeConfiguracoes lista={lista} aoUsar={(s) => escolher(s.parametros)} />
             ) : (
               <div className="sugestoes">
                 {lista.map((s) => (

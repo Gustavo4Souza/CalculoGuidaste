@@ -29,3 +29,18 @@ export function ordenarPorMargem<T extends { avaliacao: { status: StatusDoCenari
   const margem = (s: T) => margemDaConfiguracao(s.avaliacao)?.percentual ?? -Infinity
   return [...lista].sort((a, b) => margem(b) - margem(a))
 }
+
+export interface FiltroDeSugestoes {
+  guindaste: string
+  mostrarReprovadas: boolean
+  soValidadas: boolean
+}
+
+export function filtrarSugestoes<T extends { guindasteId: string; avaliacao: { status: StatusDoCenario } }>(lista: T[], f: FiltroDeSugestoes): T[] {
+  return lista.filter(
+    (s) =>
+      (f.guindaste === 'todos' || s.guindasteId === f.guindaste) &&
+      (f.mostrarReprovadas || s.avaliacao.status !== 'nok') &&
+      (!f.soValidadas || s.avaliacao.status !== 'sem_dado'),
+  )
+}
