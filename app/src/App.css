@@ -77,7 +77,7 @@
 }
 .barra-titulo__marca span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 .barra-titulo__documento {
@@ -101,7 +101,7 @@
   gap: 6px;
 }
 .barra-titulo__rotulo {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 
@@ -197,6 +197,7 @@
   overflow: hidden;
 }
 .segmentado__opcao {
+  min-height: 24px;
   min-width: 30px;
   padding: 2px 8px;
   border: 0;
@@ -264,7 +265,7 @@
 }
 .cm-grupo__titulo {
   padding: 1px 0 3px;
-  font-size: 10.5px;
+  font-size: 12px;
   text-align: center;
   color: var(--text-fraco);
   white-space: nowrap;
@@ -281,7 +282,7 @@
   border-radius: 3px;
   background: transparent;
   color: var(--text);
-  font-size: 11.5px;
+  font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -342,6 +343,7 @@
 
 /* Segmentos (ainda usados por diálogos). */
 .segmento {
+  min-height: 24px;
   border: 1px solid var(--border-forte);
   background: var(--bg-campo);
   padding: 3px 10px;
@@ -368,7 +370,7 @@
 .painel-titulo {
   margin: 0;
   padding: 7px 12px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -455,7 +457,7 @@
   white-space: nowrap;
   text-align: right;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 .fm__legenda {
@@ -465,7 +467,7 @@
   margin: 10px 12px 0;
   padding-top: 8px;
   border-top: 1px solid var(--border);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 .fm__legenda span {
@@ -541,7 +543,7 @@
   background: var(--mensagem);
   border: 1px solid var(--mensagem-borda);
   border-radius: 2px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #4a3f00;
 }
 .pm__mensagem svg {
@@ -606,7 +608,7 @@
   text-align: right;
 }
 .pm-nota {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 
@@ -666,11 +668,11 @@
   padding: 0 7px;
   border-left: 1px solid var(--border);
   background: var(--painel-cabecalho);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 .campo-parametro__faixa {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 .campo-simples {
@@ -709,7 +711,7 @@ label.checkbox--desabilitado {
   border: 1px solid var(--atencao);
   color: var(--atencao);
   border-radius: 2px;
-  font-size: 10.5px;
+  font-size: 12px;
   cursor: help;
 }
 .selo-provisorio {
@@ -718,7 +720,7 @@ label.checkbox--desabilitado {
   border: 1px dashed var(--atencao);
   background: var(--atencao-claro);
   color: #8a5200;
-  font-size: 11px;
+  font-size: 12px;
   border-radius: 2px;
   white-space: nowrap;
 }
@@ -757,7 +759,7 @@ label.checkbox--desabilitado {
   border: 1px solid transparent;
   border-radius: 3px;
   background: transparent;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text);
   cursor: pointer;
   white-space: nowrap;
@@ -788,14 +790,14 @@ label.checkbox--desabilitado {
   max-width: calc(100% - 190px);
   margin: 0;
   padding: 3px 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-fraco);
   background: rgba(255, 255, 255, 0.75);
   border-radius: 3px;
   pointer-events: none;
 }
 .cena-3d__rotulo {
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--mono);
   padding: 2px 7px;
   border-radius: 2px;
@@ -811,7 +813,7 @@ label.checkbox--desabilitado {
 }
 /* Cotas desenhadas na cena (Cotas.tsx) — texto de cota técnico, azul. */
 .cena-3d__cota {
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--mono);
   padding: 1px 5px;
   background: rgba(255, 255, 255, 0.9);
@@ -891,7 +893,7 @@ label.checkbox--desabilitado {
   border: 1px solid currentColor;
   border-radius: 3px;
   background: #fff;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--accent);
   cursor: pointer;
 }
@@ -958,7 +960,7 @@ label.checkbox--desabilitado {
 .resultado__valores small {
   display: block;
   font-family: var(--sans);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--text-fraco);
 }
@@ -1016,7 +1018,7 @@ label.checkbox--desabilitado {
   justify-content: space-between;
   height: 26px;
   margin-top: 2px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 .medidor__rotulo-marca {
@@ -1082,19 +1084,19 @@ label.checkbox--desabilitado {
 }
 .resultado__aviso-parcial {
   margin-bottom: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 .resultado__verificacoes small {
   display: block;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 .resultado__pontos li {
   padding: 2px 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* ------------------------------------------------------------ barra de status */
@@ -1213,7 +1215,7 @@ label.checkbox--desabilitado {
 }
 .cena-3d__cota--setor {
   color: var(--text-fraco);
-  font-size: 10px;
+  font-size: 12px;
 }
 .cena-3d__fontes {
   margin-left: 6px;
@@ -1226,7 +1228,7 @@ label.checkbox--desabilitado {
   /* No painel de resultado (Épico 14): sobre a viewport ela cobria peças arrastáveis. */
   margin: 0 14px 14px;
   padding: 8px 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   background: var(--bg-campo);
   border: 1px solid var(--border-forte);
   border-radius: 2px;
@@ -1268,7 +1270,7 @@ label.checkbox--desabilitado {
 .legenda-mapa__nota {
   margin-top: 4px;
   color: var(--text-fraco);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.35;
 }
 .legenda-mapa__aviso {
@@ -1277,7 +1279,7 @@ label.checkbox--desabilitado {
   background: #fff5e5;
   border: 1px dashed var(--atencao);
   color: #8a5200;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -1332,7 +1334,7 @@ label.checkbox--desabilitado {
 }
 .projetos__coluna h3 {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-fraco);
@@ -1452,7 +1454,7 @@ label.checkbox--desabilitado {
   padding: 0 6px;
   border-radius: 2px;
   color: #fff;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 .selo-status--ok {
@@ -1495,7 +1497,7 @@ label.checkbox--desabilitado {
 .cenario-aberto__versao table {
   width: 100%;
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .cenario-aberto__versao th {
   text-align: left;
@@ -1573,7 +1575,7 @@ label.checkbox--desabilitado {
   border: 1px solid var(--border-forte);
   border-radius: 50%;
   background: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .etapa--feita .etapa__numero {
@@ -1652,7 +1654,7 @@ label.checkbox--desabilitado {
   align-items: center;
   gap: 6px;
   margin: 0 0 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1913,7 +1915,7 @@ label.checkbox--desabilitado {
 .sugestao__motivos {
   margin: 0;
   padding-left: 16px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-fraco);
 }
 .sugestao__margem--apertada th,

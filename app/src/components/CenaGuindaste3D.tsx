@@ -403,7 +403,7 @@ export function CenaGuindaste3D({
           minDistance={8}
           maxDistance={120}
           maxPolarAngle={Math.PI / 2 - 0.03}
-          enableDamping
+          enableDamping={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
         />
         <ControladorDeVista vista={vista} enquadramento={enquadramento} />
         <CapturadorDeCena dados={dadosDeCaptura} />

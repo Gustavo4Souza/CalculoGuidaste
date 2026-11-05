@@ -1084,3 +1084,17 @@ test('etapa Guindaste: filtrar por guindaste e ver como tabela', async ({ page }
   await page.getByLabel('Ver como').selectOption('tabela')
   await expect(page.locator('.sugestoes-tabela')).toContainText('9.450 kg')
 })
+
+test('tamanhos mínimos: alvo de 24 px no seletor de unidade e texto de 12 px', async ({ page }) => {
+  await page.goto('/#/simulacao')
+  await expect(page.getByTestId('legenda-mapa')).toBeVisible()
+  const altura = await page.getByRole('button', { name: 'kg', exact: true }).evaluate((e) => e.getBoundingClientRect().height)
+  expect(altura).toBeGreaterThanOrEqual(24)
+  const pequenos = await page.evaluate(() =>
+    [...document.querySelectorAll('body *')]
+      .filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()))
+      .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12)
+      .map((e) => `${e.className}: ${e.textContent?.trim().slice(0, 20)}`),
+  )
+  expect(pequenos).toEqual([])
+})
