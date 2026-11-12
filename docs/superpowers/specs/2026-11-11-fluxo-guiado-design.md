@@ -63,7 +63,7 @@ Princípio: **menos é mais**, sem abrir mão da precisão. O motor de cálculo 
 
 - `types/projeto.ts`: `CenarioSalvo.orcamentoId` → `projetoId`; remover `Orcamento`/`DadosOrcamento`.
 - **Operações antigas são apagadas** (decisão do Gustavo, para não haver divergência). `RepositorioIndexedDB` sobe a versão do banco, recria as stores `projetos` e `cenarios` vazias e remove `orcamentos`. Não há migração de dados. Na primeira abertura depois da mudança, um aviso único informa que os projetos salvos anteriormente foram apagados.
-- Arquivo de projeto: `schemaVersion` 2 sem orçamentos. Arquivos v1 são **recusados** na importação, com a mensagem "Arquivo de uma versão anterior (com orçamentos) não é mais aceito."
+- Arquivo de projeto: `schemaVersion` 3 sem orçamentos (o código já está na 2). Arquivos v1/v2 são **recusados** na importação, com a mensagem "Arquivo de uma versão anterior (com orçamentos) não é mais aceito."
 - O cenário salvo passa a guardar também o **raio necessário** e a **altura de içamento** do pedido, para que reabrir uma operação volte ao Resultado com o mesmo pedido (decisão minha).
 - Interface: remover o orçamento de `TelaProjeto`, `DialogoProjetos` (que passa de 3 para 2 colunas), `DialogoSalvarCenario`, `CenarioAberto`, `BarraDeEtapas`, relatório/PDF ("Orçamento" sai do cabeçalho; o PDF de "orçamento inteiro" vira "projeto inteiro") e `useFluxoStore` (`orcamentoAtivo` → `projetoAtivo`).
 - Atualizar textos: "orçamento" não deve aparecer mais em nenhum lugar da interface.

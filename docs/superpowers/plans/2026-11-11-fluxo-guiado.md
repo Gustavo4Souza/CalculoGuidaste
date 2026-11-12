@@ -25,7 +25,7 @@
 
 1. Editar no Avançado um campo com padrão e depois voltar ao valor igual ao padrão: a origem deve continuar `informado` (o engenheiro confirmou). Teste na Task 1.
 2. Trocar de guindaste no passo ④ (TM-130 ↔ MD-300L): as pernas padrão do TM-130 (7) não podem vazar para o MD-300L, que usa as pernas da tabela. Teste na Task 1 (`baseDoPedido`).
-3. Ligar o JIB no "Ajustar no 3D" com o TM-130: as pernas padrão passam a 1. Teste na Task 1.
+3. Uma aba com rascunho antigo no `sessionStorage` (que tem `orcamentoAtivo` e não tem `projetoAtivo`/`origens`) recarrega sem quebrar: o rascunho é descartado e o app abre no Início. Teste na Task 3 (`rascunho.test.ts`).
 4. Recarregar a página no passo ⑤: o rascunho (`sessionStorage`) restaura `projetoAtivo`, raio e origens. Teste na Task 3 (`rascunho.test.ts`).
 5. Abrir o app pela primeira vez com um banco v1 existente: o aviso de limpeza aparece **uma vez** e o app não quebra. Teste na Task 2.
 
@@ -51,7 +51,9 @@ export function aplicarPadroes(p: ParametrosDoCenario): { parametros: Parametros
 export function listarPadroesAssumidos(p: ParametrosDoCenario, origens: OrigensDosCampos): { rotulo: string; texto: string }[]
 // ex.: { rotulo: 'Massa linear do cabo', texto: '1,10 kg/m — valor padrão assumido' }
 ```
-Store da simulação: `origens: OrigensDosCampos` e `marcarInformado(campo: CampoComPadrao): void`. `carregarCenario(p, origens = {})` passa a aceitar as origens.
+Store da simulação: `origens: OrigensDosCampos`; `carregarCenario(p, origens = {})` passa a aceitar as origens. **A limpeza da origem fica dentro da store:** toda ação que escreve um dos 5 caminhos (os campos do fluxo guiado **e** os do PropertyManager/3D, por exemplo pernas, cabo e moitão) remove a chave correspondente de `origens`. As telas não chamam nada à parte.
+
+`baseDoPedido` passa a devolver as origens: `baseDoPedido(ctx, pedido, origensDoPedido: OrigensDosCampos): { parametros; origens }`. Os campos copiados do pedido (cabo kg/m, lingada) **herdam** `origensDoPedido`. Os campos que dependem do guindaste (pernas, moitão) recebem a origem de `aplicarPadroes` sobre os parâmetros iniciais **daquele** guindaste. `sugerirConfiguracoes` recebe os parâmetros (sem mexer no motor), e `escolherConfiguracao(parametros, origens)` grava as origens mescladas.
 
 **Valores (fixos, cada um com `justificativa` no arquivo e um comentário "revisar com a Ribas"):**
 - `cabo.massaLinearKgM`: 1,10 kg/m (topo da faixa 0,95–1,10).
@@ -63,10 +65,11 @@ Store da simulação: `origens: OrigensDosCampos` e `marcarInformado(campo: Camp
   - `aplicarPadroes(parametrosIniciais(CATALOGO['tm-130']))` → `cabo.numeroDePernas === 7`, `cabo.massaLinearKgM === 1.1`, `moitao.massaKg === 350`, `massaLingadaKg === 150`, `alturaLingadaM === 3`, e `origens` com as 5 chaves.
   - MD-300L: `numeroDePernas` e `moitao.massaKg` iguais aos de `parametrosIniciais` (não sobrescreve), e `origens` **sem** essas chaves.
   - Valor já informado (`massaLinearKgM = 0.98`) não é trocado, e a chave não entra em `origens`.
-  - TM-130 com `jib.ativo = true` → `numeroDePernas === 1`.
-  - `avaliarCenario(aplicarPadroes(tm130 com peso 5000 kg, raio 7 m, Zona I).parametros)` **não** é `sem_dado` por falta de cabo/pernas/lingada/moitão.
+  - `padroesDoGuindaste('tm-130', true)['cabo.numeroDePernas'].valor === 1` (o JIB do TM-130 continua desligado no app; o valor fica pronto para quando a Ribas confirmar).
+  - `avaliarCenario(aplicarPadroes(parametrosIniciais(tm130) com peso 5000 kg e altura 1 m).parametros).status === 'ok'`, e o mesmo para o MD-300L (conferido com sonda em 11/11/2026: os dois dão `ok`).
+  - store: `definirMassaLinearCabo(…)` (e as ações de pernas/moitão/lingada usadas pelo PropertyManager) removem a chave de `origens`.
   - `listarPadroesAssumidos` devolve `'1,10 kg/m — valor padrão assumido'` (formato pt-BR).
-  - store: `marcarInformado('cabo.massaLinearKgM')` remove a chave. Editar para o mesmo valor do padrão continua `informado` (Foco 1).
+  - Editar pela ação da store para o mesmo valor do padrão continua `informado` (Foco 1).
   - `baseDoPedido(ctxMD300L, pedidoVindoDoTM130)` não carrega 7 pernas (Foco 2).
 - [ ] **Passo 2:** `npx vitest run src/config/padroesRibas.test.ts` → FAIL (módulo não existe).
 - [ ] **Passo 3:** implementar `padroesRibas.ts`. Em `parametrosIniciais` **não** aplicar (continua puro, igual à ficha). Aplicar em `baseDoPedido` (por guindaste, depois de copiar o pedido; as pernas vêm de `parametrosIniciais(ctx)`, nunca do pedido) e no início do fluxo guiado (Task 3). `selecionarGuindaste` na simulação livre **não** aplica padrões (a simulação livre mantém o comportamento "sem dado").
@@ -88,7 +91,7 @@ Store da simulação: `origens: OrigensDosCampos` e `marcarInformado(campo: Camp
 - [ ] **Passo 1: testes que falham** (`fake-indexeddb`): CRUD de cenário por projeto; excluir projeto apaga os cenários; **abrir sobre um banco v1 com dados** (criado com `openDB(nome, 1, …)` no próprio teste) → `listarProjetos()` vazio e `consumirAvisoDeLimpeza()` true, depois false (Foco 5); banco novo → aviso false; ida e volta do JSON v3 preserva `origens`, `raioNecessarioM` e `versaoPadroes`; JSON `schemaVersion: 2` recusado com a mensagem exata.
 - [ ] **Passo 2:** `npx vitest run src/persistencia` → FAIL.
 - [ ] **Passo 3:** implementar. Ajustar os testes antigos de orçamento (remover os casos de orçamento, mantendo os de busca, cópias, cascata e arquivo inválido).
-- [ ] **Passo 4:** `npx vitest run src/persistencia` → PASS. (`tsc` ainda falha nas stores/telas, que são corrigidas nas Tasks 3–5; o commit passa assim mesmo, porque só o `npm run test` do módulo é o critério desta task.)
+- [ ] **Passo 4:** correções **mínimas** de compilação em todos os consumidores do orçamento (`useProjetosStore`, `useFluxoStore`, `components/projetos/*`, `BarraDeTitulo`, `relatorio/*`, telas): trocar `orcamentoId` por `projetoId` e remover a coluna/seletor de orçamento. O redesenho fica nas Tasks 4–5. `npm run test` e `npx tsc -b` → limpos.
 - [ ] **Passo 5:** commit `feat: persistencia Projeto -> Operacoes e banco recriado vazio`.
 
 ### Task 3: Etapas e stores do fluxo guiado
@@ -105,7 +108,7 @@ Store da simulação: `origens: OrigensDosCampos` e `marcarInformado(campo: Camp
 - `useProjetosStore.aberto: { projeto: Projeto; cenario: CenarioSalvo } | null`. Abrir uma operação carrega parâmetros + origens + raio e vai para `resultado`.
 - Rascunho guarda `projetoAtivo`, `raioNecessarioM` e `origens` (Foco 4).
 
-- [ ] **Passo 1: testes que falham** em `etapas.test.ts` (as 3 regras com os motivos exatos) e `rascunho.test.ts` (ida e volta com `projetoAtivo` + `origens`).
+- [ ] **Passo 1: testes que falham** em `etapas.test.ts` (as 3 regras com os motivos exatos); `rascunho.test.ts` (ida e volta com `projetoAtivo` + `origens`; rascunho antigo com `orcamentoAtivo` é descartado, Foco 3); e `useFluxoStore` (depois de definir o projeto e escolher o card do TM-130 vindo de `baseDoPedido`, `useSimulacaoStore.getState().origens` tem as 5 chaves).
 - [ ] **Passo 2:** `npx vitest run src/store` → FAIL.
 - [ ] **Passo 3:** implementar. Na URL: `#/local`, `#/resultado`; `#/simulacao` continua abrindo a simulação livre (e2e). Hashes antigos `#/verificacao` e `#/relatorio` → `#/resultado`.
 - [ ] **Passo 4:** `npx vitest run src/store` → PASS.
@@ -121,7 +124,7 @@ Store da simulação: `origens: OrigensDosCampos` e `marcarInformado(campo: Camp
 Conteúdo (ver a tabela "Passos do fluxo" da spec):
 - **Início:** botões "Nova operação" e "Abrir projeto" + recentes. Em `SecaoAvancado`: Importar JSON, Simulação livre, Consulta rápida por peso. Na montagem, se `consumirAvisoDeLimpeza()` → aviso "Os projetos salvos na versão anterior foram apagados para evitar divergências com o novo fluxo."
 - **① Projeto:** Cliente*, Obra*; Avançado: Local, Responsável técnico. Ou escolher um projeto existente e reabrir uma operação dele.
-- **② Carga:** Descrição, Peso*; Avançado: C×L×A, CG dx/dy/dz, lingada (massa/altura), balancim, massa linear do cabo. Campo com origem `padrao` mostra o selo **"padrão"**, e editar chama `marcarInformado`.
+- **② Carga:** Descrição, Peso*; Avançado: C×L×A, CG dx/dy/dz, lingada (massa/altura), balancim, massa linear do cabo. Campo com origem `padrao` mostra o selo **"padrão"** (a limpeza da origem é feita pela store).
 - **③ Local (novo):** Raio necessário*, Altura de içamento necessária; Avançado: Limite de utilização, Vento máx., Pressão admissível do solo.
 - **④ Guindaste:** como hoje; clicar num card chama `escolherConfiguracao` → Resultado.
 - **⑤ Resultado:** `Veredito` + `PainelResultado` (o mesmo da Verificação) + bloco **"Valores padrão assumidos"** (`listarPadroesAssumidos`; some quando vazio) + botões **Salvar no projeto**, **Gerar PDF** (sem precisar salvar), **Ajustar no 3D**, **Nova operação**. "Corrigir em ‹nó›" continua levando à simulação com o nó aberto.
