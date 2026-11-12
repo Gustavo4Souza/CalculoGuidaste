@@ -36,6 +36,20 @@ describe('rascunho da sessão', () => {
     expect(lerRascunho(a)).toBeNull()
   })
 
+  it('guarda o projeto ativo e as origens dos valores', () => {
+    const a = armazenamento()
+    const r = { ...rascunho(), projetoAtivo: { id: 'p', cliente: 'C', obra: 'O', local: '', responsavel: '', criadoEm: '', atualizadoEm: '' }, origens: { 'cabo.massaLinearKgM': 'padrao' as const } }
+    salvarRascunho(r, a)
+    expect(lerRascunho(a)).toEqual(r)
+  })
+
+  it('descarta o rascunho da versão com orçamentos (Épico 19)', () => {
+    const a = armazenamento()
+    const { projetoAtivo: _p, origens: _o, ...antigo } = rascunho()
+    a.setItem('guindastes-ribas/rascunho', JSON.stringify({ ...antigo, etapa: 'verificacao', orcamentoAtivo: { projeto: {}, orcamento: {} } }))
+    expect(lerRascunho(a)).toBeNull()
+  })
+
   it('ignora rascunho de guindaste fora da frota, para não quebrar a tela', () => {
     const a = armazenamento()
     const r = rascunho()

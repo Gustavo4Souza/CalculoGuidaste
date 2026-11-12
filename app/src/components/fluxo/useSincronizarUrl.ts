@@ -14,7 +14,9 @@ export function useSincronizarUrl() {
 
   useEffect(() => {
     const lerHash = () => {
-      const pedida = window.location.hash.replace(/^#\/?/, '') as Etapa
+      const bruta = window.location.hash.replace(/^#\/?/, '')
+      // Links antigos (Épico 18) de Verificação/Relatório levam ao Resultado.
+      const pedida = (bruta === 'verificacao' || bruta === 'relatorio' ? 'resultado' : bruta) as Etapa
       if (!ORDEM_ETAPAS.includes(pedida)) return
       const fluxo = useFluxoStore.getState()
       if (pedida === fluxo.etapa) return

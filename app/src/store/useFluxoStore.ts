@@ -34,11 +34,16 @@ interface FluxoState {
   reiniciar: () => void
   iniciarSimulacaoLivre: () => void
   definirProjetoAtivo: (projeto: Projeto) => void
+  /** Passo ①: começa uma operação nova no projeto — o pedido recomeça já com os padrões da Ribas. */
+  iniciarOperacao: (projeto: Projeto) => void
   definirRaioNecessario: (raioM: number | null) => void
-  /** Etapa ③: carrega a configuração sugerida na simulação e segue para ela. */
-  escolherConfiguracao: (parametros: ParametrosDoCenario) => void
-  /** Etapa ⑤: começa outro cenário no mesmo orçamento, mantendo a carga. */
-  novoCenarioNoOrcamento: () => void
+  /** Passo ④: carrega a configuração sugerida (com as origens dos padrões) e vai ao Resultado. */
+  escolherConfiguracao: (parametros: ParametrosDoCenario, origens: OrigensDosCampos) => void
+  /** Resultado → simulação completa, e de volta. */
+  ajustarNo3D: () => void
+  voltarAoResultado: () => void
+  /** Passo ⑤: começa outra operação no mesmo projeto, mantendo a carga. */
+  novaOperacaoNoProjeto: () => void
 }
 
 /** Estado atual de liberação das etapas (lê as três stores). */
@@ -47,10 +52,9 @@ export function situacaoAtual() {
   return situacaoDasEtapas(
     {
       livre: f.livre,
-      temOrcamentoAtivo: f.projetoAtivo !== null,
+      temProjetoAtivo: f.projetoAtivo !== null,
       raioNecessarioM: f.raioNecessarioM,
       configuracaoEscolhida: f.configuracaoEscolhida,
-      cenarioSalvo: useProjetosStore.getState().aberto !== null,
     },
     useSimulacaoStore.getState().cenario,
   )
@@ -104,14 +108,25 @@ export const useFluxoStore = create<FluxoState>((set, get) => ({
   },
   iniciarSimulacaoLivre: () => set({ livre: true, etapa: 'simulacao' }),
   definirProjetoAtivo: (projetoAtivo) => set({ projetoAtivo }),
-  definirRaioNecessario: (raioNecessarioM) => set({ raioNecessarioM }),
-  escolherConfiguracao: (parametros) => {
+  iniciarOperacao: (projeto) => {
+    useInterfaceStore.getState().confirmarEdicao()
     useProjetosStore.getState().desvincular()
-    useSimulacaoStore.getState().carregarCenario(parametros)
-    set({ configuracaoEscolhida: true })
-    get().irPara('simulacao')
+    const sim = useSimulacaoStore.getState()
+    sim.selecionarGuindaste(sim.cenario.guindasteId)
+    const { parametros, origens } = aplicarPadroes(useSimulacaoStore.getState().cenario)
+    useSimulacaoStore.getState().carregarCenario(parametros, origens)
+    set({ projetoAtivo: projeto, livre: false, raioNecessarioM: null, configuracaoEscolhida: false, etapa: 'carga' })
   },
-  novoCenarioNoOrcamento: () => {
+  definirRaioNecessario: (raioNecessarioM) => set({ raioNecessarioM }),
+  escolherConfiguracao: (parametros, origens) => {
+    useProjetosStore.getState().desvincular()
+    useSimulacaoStore.getState().carregarCenario(parametros, origens)
+    set({ configuracaoEscolhida: true })
+    get().irPara('resultado')
+  },
+  ajustarNo3D: () => void get().irPara('simulacao'),
+  voltarAoResultado: () => void get().irPara('resultado'),
+  novaOperacaoNoProjeto: () => {
     useProjetosStore.getState().desvincular()
     set({ configuracaoEscolhida: false })
     get().irPara(get().raioNecessarioM !== null ? 'guindaste' : 'carga')
@@ -123,11 +138,12 @@ export const useFluxoStore = create<FluxoState>((set, get) => ({
 useProjetosStore.subscribe((s, anterior) => {
   if (!s.aberto || s.aberto.cenario.id === anterior.aberto?.cenario.id) return
   const fluxo = useFluxoStore.getState()
-  const vindoDoInicio = ['inicio', 'projeto', 'carga', 'guindaste'].includes(fluxo.etapa)
+  const vindoDoInicio = ['inicio', 'projeto', 'carga', 'local', 'guindaste'].includes(fluxo.etapa)
   useFluxoStore.setState({
     projetoAtivo: s.aberto.projeto,
+    livre: false,
     configuracaoEscolhida: true,
-    ...(vindoDoInicio ? { etapa: 'simulacao' as Etapa } : {}),
+    ...(vindoDoInicio ? { etapa: 'resultado' as Etapa, raioNecessarioM: s.aberto.cenario.raioNecessarioM } : {}),
   })
 })
 
