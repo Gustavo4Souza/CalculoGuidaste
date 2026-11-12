@@ -22,6 +22,7 @@ export function CampoParametro({
   max,
   casas = 2,
   aproximado = false,
+  padrao = false,
   dica,
   desabilitado = false,
 }: {
@@ -35,6 +36,8 @@ export function CampoParametro({
   max?: number
   casas?: number
   aproximado?: boolean
+  /** Valor preenchido com o padrão da Ribas (Épico 19) — selo "padrão". */
+  padrao?: boolean
   dica?: string
   desabilitado?: boolean
 }) {
@@ -55,6 +58,11 @@ export function CampoParametro({
         {aproximado && (
           <span className="selo-aproximado" title="Valor de referência aproximado — não consta nas fichas técnicas">
             ≈
+          </span>
+        )}
+        {padrao && (
+          <span className="selo-padrao" title="Valor padrão conservador da Ribas — edite para informar o valor real">
+            padrão
           </span>
         )}
       </label>

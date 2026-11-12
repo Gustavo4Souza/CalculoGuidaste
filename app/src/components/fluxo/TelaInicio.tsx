@@ -1,8 +1,10 @@
 import { Box, FilePlus, FileUp, FolderOpen, Search, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { repositorio } from '../../persistencia/repositorio'
 import { useFluxoStore } from '../../store/useFluxoStore'
 import { useInterfaceStore } from '../../store/useInterfaceStore'
 import { useProjetosStore } from '../../store/useProjetosStore'
+import { SecaoAvancado } from './SecaoAvancado'
 
 function Acao({ Icone, titulo, descricao, aoClicar, destaque = false }: {
   Icone: LucideIcon
@@ -40,19 +42,30 @@ export function TelaInicio() {
   const iniciarSimulacaoLivre = useFluxoStore((s) => s.iniciarSimulacaoLivre)
   const entradaArquivo = useRef<HTMLInputElement>(null)
 
+  const [limpou, setLimpou] = useState(false)
+
   useEffect(() => {
     void carregarProjetos('')
   }, [carregarProjetos])
+  useEffect(() => {
+    repositorio.consumirAvisoDeLimpeza().then(setLimpou, () => undefined)
+  }, [])
 
   return (
     <div className="tela tela--inicio">
       <header className="inicio__cabecalho">
         <h2>Bem-vindo ao simulador de içamento</h2>
         <p>
-          Comece pelo projeto: o caminho é Projeto → Carga → Guindaste → Simulação → Verificação → Relatório. Dá para voltar
-          a qualquer etapa já liberada.
+          Uma operação em 5 passos: Projeto → Carga → Local → Guindaste → Resultado. Só o peso e o raio são obrigatórios; o
+          resto tem valor padrão conservador e pode ser ajustado no Avançado.
         </p>
       </header>
+
+      {limpou && (
+        <div className="projetos__mensagem projetos__mensagem--ok" role="status">
+          Os projetos salvos na versão anterior foram apagados para evitar divergências com o novo fluxo.
+        </div>
+      )}
 
       <div className="inicio__colunas">
         <section aria-label="Começar">
@@ -60,8 +73,8 @@ export function TelaInicio() {
           <div className="inicio__acoes">
             <Acao
               Icone={FilePlus}
-              titulo="Novo projeto"
-              descricao="Cliente, obra e orçamento; depois a carga e o guindaste."
+              titulo="Nova operação"
+              descricao="Projeto, carga, local e o guindaste sugerido."
               destaque
               aoClicar={() => {
                 reiniciar()
@@ -69,7 +82,10 @@ export function TelaInicio() {
                 irPara('projeto')
               }}
             />
-            <Acao Icone={FolderOpen} titulo="Abrir projeto" descricao="Projetos, orçamentos e cenários salvos." aoClicar={() => abrirDialogo('projetos')} />
+            <Acao Icone={FolderOpen} titulo="Abrir projeto" descricao="Projetos e operações salvas." aoClicar={() => abrirDialogo('projetos')} />
+          </div>
+          <SecaoAvancado>
+          <div className="inicio__acoes">
             <Acao
               Icone={FileUp}
               titulo="Importar projeto (JSON)"
@@ -89,6 +105,7 @@ export function TelaInicio() {
               aoClicar={iniciarSimulacaoLivre}
             />
           </div>
+          </SecaoAvancado>
           <input
             ref={entradaArquivo}
             type="file"

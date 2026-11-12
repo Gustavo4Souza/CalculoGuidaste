@@ -5,8 +5,8 @@ import { useFluxoStore } from '../../store/useFluxoStore'
 import { useSituacaoDasEtapas } from './useSituacaoDasEtapas'
 
 /**
- * Barra de etapas (Épico 18): ① Projeto ─ ② Carga ─ ③ Guindaste ─ ④ Simulação
- * ─ ⑤ Verificação ─ ⑥ Relatório. Navegável: qualquer etapa liberada abre com
+ * Barra de etapas (Épico 19): ① Projeto ─ ② Carga ─ ③ Local ─ ④ Guindaste ─
+ * ⑤ Resultado. A simulação 3D ("Ajustar no 3D") fica fora da sequência. Navegável: qualquer etapa liberada abre com
  * um clique; uma bloqueada mostra o cadeado e diz o que falta. Voltar e
  * Avançar à direita seguem a ordem das etapas.
  */
@@ -19,7 +19,8 @@ export function BarraDeEtapas() {
   const situacao = useSituacaoDasEtapas()
   const indice = ORDEM_ETAPAS.indexOf(etapa)
   const anterior = ORDEM_ETAPAS[indice - 1]
-  const proxima = ORDEM_ETAPAS[indice + 1]
+  // Do Resultado não se "avança" para o 3D: ele abre pelo botão "Ajustar no 3D".
+  const proxima = etapa === 'resultado' ? undefined : ORDEM_ETAPAS[indice + 1]
 
   return (
     <nav className="etapas" aria-label="Etapas do trabalho">
@@ -62,7 +63,7 @@ export function BarraDeEtapas() {
 
       <div className="etapas__navegacao">
         <button type="button" className="comando" disabled={!anterior} onClick={() => anterior && irPara(anterior)}>
-          <ChevronLeft size={14} aria-hidden="true" /> Voltar
+          <ChevronLeft size={14} aria-hidden="true" /> {etapa === 'simulacao' && !livre ? 'Voltar ao resultado' : 'Voltar'}
         </button>
         {proxima && (
           <button

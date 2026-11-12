@@ -6,6 +6,7 @@ import { sugerirConfiguracoes, type SugestaoDeConfiguracao } from '../../engine/
 import { baseDoPedido, frotaParaSugestao, useFluxoStore } from '../../store/useFluxoStore'
 import { formatarMassa, formatarPercentual, useInterfaceStore } from '../../store/useInterfaceStore'
 import { useSimulacaoStore } from '../../store/useSimulacaoStore'
+import type { ParametrosDoCenario } from '../../types/cenario'
 import { ROTULO_STATUS_CURTO } from '../projetos/rotulos'
 import { filtrarSugestoes, margemDaConfiguracao, ordenarPorMargem, textoDoBotaoDeUso, valorParcial } from './apresentacaoSugestao'
 
@@ -144,7 +145,7 @@ function TabelaDeConfiguracoes({ lista, aoUsar }: { lista: SugestaoDeConfiguraca
 }
 
 /**
- * ③ Guindaste (Épico 18, RF05/RF15): para a carga e o raio da etapa ②, cada
+ * ④ Guindaste (Épicos 18 e 19, RF05/RF15): para a carga (②) e o raio (③), cada
  * configuração candidata da frota avaliada pelo próprio motor
  * (`sugerirConfiguracoes`), com o MENOR guindaste primeiro. Reprovadas
  * ficam recolhidas; o que a lança não alcança é listado à parte.
@@ -153,6 +154,9 @@ export function TelaGuindaste() {
   const cenario = useSimulacaoStore((s) => s.cenario)
   const raio = useFluxoStore((s) => s.raioNecessarioM)
   const escolher = useFluxoStore((s) => s.escolherConfiguracao)
+  const origens = useSimulacaoStore((s) => s.origens)
+  // As origens dos padrões dependem do guindaste do card (pernas e moitão do TM-130).
+  const usar = (p: ParametrosDoCenario) => escolher(p, baseDoPedido(CATALOGO[p.guindasteId], cenario, origens).origens)
   const [mostrarReprovadas, setMostrarReprovadas] = useState(false)
   const [ordem, setOrdem] = useState<'padrao' | 'margem'>('padrao')
   const [guindasteFiltro, setGuindasteFiltro] = useState('todos')
@@ -161,9 +165,9 @@ export function TelaGuindaste() {
 
   const resultado = useMemo(() => {
     if (raio === null) return null
-    const candidatos = frotaParaSugestao().map((ctx) => ({ ctx, base: baseDoPedido(ctx, cenario, useSimulacaoStore.getState().origens).parametros }))
+    const candidatos = frotaParaSugestao().map((ctx) => ({ ctx, base: baseDoPedido(ctx, cenario, origens).parametros }))
     return sugerirConfiguracoes(candidatos, raio)
-  }, [cenario, raio])
+  }, [cenario, raio, origens])
 
   if (!resultado || raio === null) return null
   const porGuindaste = [...new Set(resultado.sugestoes.map((s) => s.guindasteId))]
@@ -174,7 +178,7 @@ export function TelaGuindaste() {
   return (
     <div className="tela">
       <header className="tela__cabecalho">
-        <span className="tela__numero">3</span>
+        <span className="tela__numero">4</span>
         <div>
           <h2>Guindaste</h2>
           <p>
@@ -236,11 +240,11 @@ export function TelaGuindaste() {
             {lista.length === 0 ? (
               <p className="tela__vazio">Nenhuma configuração deste guindaste atende aos filtros.</p>
             ) : visao === 'tabela' ? (
-              <TabelaDeConfiguracoes lista={lista} aoUsar={(s) => escolher(s.parametros)} />
+              <TabelaDeConfiguracoes lista={lista} aoUsar={(s) => usar(s.parametros)} />
             ) : (
               <div className="sugestoes">
                 {lista.map((s) => (
-                  <CartaoDaConfiguracao key={`${s.comprimentoLancaM}-${s.regiao}`} s={s} aoUsar={() => escolher(s.parametros)} />
+                  <CartaoDaConfiguracao key={`${s.comprimentoLancaM}-${s.regiao}`} s={s} aoUsar={() => usar(s.parametros)} />
                 ))}
               </div>
             )}
