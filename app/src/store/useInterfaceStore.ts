@@ -5,6 +5,7 @@
  * desde o Épico 17, o estado da área de trabalho estilo SolidWorks
  * (aba do CommandManager, nó em edição no PropertyManager, cotas).
  */
+import type { OrigensDosCampos } from '../config/padroesRibas'
 import { create } from 'zustand'
 import type { IdNo } from '../components/gerenciador/nos'
 import type { ParametrosDoCenario } from '../types/cenario'
@@ -26,6 +27,8 @@ export type AbaComandos = 'guindaste' | 'avaliar'
 export interface EdicaoDeNo {
   no: IdNo
   antes: ParametrosDoCenario
+  /** Origens dos valores padrão antes da edição (Épico 19): o ✖ devolve também as marcas. */
+  origensAntes: OrigensDosCampos
 }
 
 interface InterfaceState {
@@ -78,12 +81,18 @@ export const useInterfaceStore = create<InterfaceState>((set, get) => ({
   editarNo: (no) => {
     const atual = get().edicao
     if (atual?.no === no) return
-    set({ edicao: { no, antes: structuredClone(useSimulacaoStore.getState().cenario) } })
+    set({
+      edicao: {
+        no,
+        antes: structuredClone(useSimulacaoStore.getState().cenario),
+        origensAntes: { ...useSimulacaoStore.getState().origens },
+      },
+    })
   },
   confirmarEdicao: () => set({ edicao: null }),
   cancelarEdicao: () => {
     const atual = get().edicao
-    if (atual) useSimulacaoStore.getState().carregarCenario(atual.antes)
+    if (atual) useSimulacaoStore.getState().carregarCenario(atual.antes, atual.origensAntes)
     set({ edicao: null })
   },
 }))

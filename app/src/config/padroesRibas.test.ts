@@ -4,6 +4,7 @@ import { CATALOGO } from '../data/catalogo'
 import { avaliarCenario } from '../engine/avaliarCenario'
 import { parametrosIniciais } from '../store/parametrosIniciais'
 import { baseDoPedido } from '../store/useFluxoStore'
+import { useInterfaceStore } from '../store/useInterfaceStore'
 import { useSimulacaoStore } from '../store/useSimulacaoStore'
 import { aplicarPadroes, listarPadroesAssumidos, padroesDoGuindaste } from './padroesRibas'
 
@@ -108,5 +109,18 @@ describe('baseDoPedido', () => {
     expect(origens['cabo.numeroDePernas']).toBe('padrao')
     expect(origens['moitao.massaKg']).toBe('padrao')
     expect(Object.keys(origens)).toHaveLength(6)
+  })
+})
+
+describe('✖ desfaz a edição também nas origens (revisão final)', () => {
+  it('editar a lingada e cancelar devolve o valor E a marca de padrão', () => {
+    const { parametros, origens } = aplicarPadroes(tm130())
+    useSimulacaoStore.getState().carregarCenario(parametros, origens)
+    useInterfaceStore.getState().editarNo('acessorios')
+    useSimulacaoStore.getState().atualizarCenario((c) => void (c.acessorios.massaLingadaKg = 200))
+    expect(useSimulacaoStore.getState().origens['acessorios.massaLingadaKg']).toBeUndefined()
+    useInterfaceStore.getState().cancelarEdicao()
+    expect(useSimulacaoStore.getState().cenario.acessorios.massaLingadaKg).toBe(150)
+    expect(useSimulacaoStore.getState().origens['acessorios.massaLingadaKg']).toBe('padrao')
   })
 })
