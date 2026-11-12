@@ -37,6 +37,7 @@ Organizado em **Épicos → Tasks**. Esta nota é a visão de acompanhamento; o 
 | — | Respostas da Ribas | ✅ | 06/10/2026 | ±55° confirmado, 85° da ficha, nº de pernas vazio no TM-130 |
 | [[Épico 17 — Visual SolidWorks\|17]] | Visual SolidWorks e área de trabalho | ✅ | 07/10/2026 | CommandManager, FeatureManager/PropertyManager, veredito em frase |
 | [[Épico 18 — Fluxo de telas\|18]] | Fluxo de telas | ✅ | 08/10/2026 | Início → Projeto → Carga → Guindaste → Simulação → Verificação → Relatório |
+| [[Épico 19 — Fluxo guiado\|19]] | Fluxo guiado | ✅ | 11/11/2026 | Sem orçamento; Projeto → Carga → Local → Guindaste → Resultado, padrões conservadores e Avançado |
 
 ```mermaid
 gantt
@@ -53,6 +54,7 @@ gantt
     Respostas da Ribas           :done, 2026-10-06, 1d
     Épico 17 visual SolidWorks   :done, 2026-10-07, 1d
     Épico 18 fluxo de telas      :done, 2026-10-08, 1d
+    Épico 19 fluxo guiado        :done, 2026-11-11, 1d
     section Entrega
     Pitch, artigo, deploy        :active, 2026-10-07, 14d
 ```

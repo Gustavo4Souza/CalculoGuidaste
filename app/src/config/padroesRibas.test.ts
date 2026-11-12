@@ -18,11 +18,13 @@ describe('padrões conservadores da Ribas', () => {
     expect(p.moitao.massaKg).toBe(350)
     expect(p.acessorios.massaLingadaKg).toBe(150)
     expect(p.acessorios.alturaLingadaM).toBe(3)
+    expect(p.carga.alturaM).toBe(2)
     expect(Object.keys(origens).sort()).toEqual([
       'acessorios.alturaLingadaM',
       'acessorios.massaLingadaKg',
       'cabo.massaLinearKgM',
       'cabo.numeroDePernas',
+      'carga.alturaM',
       'moitao.massaKg',
     ])
   })
@@ -52,7 +54,6 @@ describe('padrões conservadores da Ribas', () => {
   it('com os padrões, os dois guindastes deixam de ser "sem dado" (5.000 kg)', () => {
     for (const inicial of [tm130(), md300l()]) {
       inicial.carga.pesoKg = 5000
-      inicial.carga.alturaM = 1
       const { parametros } = aplicarPadroes(inicial)
       expect(avaliarCenario(parametros, CATALOGO[parametros.guindasteId]).status).toBe('ok')
     }
@@ -62,7 +63,7 @@ describe('padrões conservadores da Ribas', () => {
     const { parametros, origens } = aplicarPadroes(tm130())
     const lista = listarPadroesAssumidos(parametros, origens)
     expect(lista).toContainEqual({ rotulo: 'Massa linear do cabo', texto: '1,10 kg/m — valor padrão assumido' })
-    expect(lista).toHaveLength(5)
+    expect(lista).toHaveLength(6)
     expect(listarPadroesAssumidos(parametros, {})).toEqual([])
   })
 })
@@ -81,12 +82,12 @@ describe('origem dos valores na store da simulação', () => {
 
   it('editar outro campo não mexe nas origens', () => {
     useSimulacaoStore.getState().atualizarCenario((c) => void (c.carga.pesoKg = 1234))
-    expect(Object.keys(useSimulacaoStore.getState().origens)).toHaveLength(5)
+    expect(Object.keys(useSimulacaoStore.getState().origens)).toHaveLength(6)
   })
 
   it('carregar sem origens mantém as atuais (restaurar a tela, desfazer)', () => {
     useSimulacaoStore.getState().carregarCenario(useSimulacaoStore.getState().cenario)
-    expect(Object.keys(useSimulacaoStore.getState().origens)).toHaveLength(5)
+    expect(Object.keys(useSimulacaoStore.getState().origens)).toHaveLength(6)
   })
 })
 
@@ -106,6 +107,6 @@ describe('baseDoPedido', () => {
     expect(parametros.cabo.numeroDePernas).toBe(7)
     expect(origens['cabo.numeroDePernas']).toBe('padrao')
     expect(origens['moitao.massaKg']).toBe('padrao')
-    expect(Object.keys(origens)).toHaveLength(5)
+    expect(Object.keys(origens)).toHaveLength(6)
   })
 })

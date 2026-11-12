@@ -43,6 +43,9 @@ Registro das decisões do projeto, da mais antiga para a mais recente. Decisão 
 | 07/10/2026 | Ícones com `lucide-react` | Gratuito, SVG, leve | Ícones desenhados à mão |
 | 07/10/2026 | Fluxo de telas com **etapas navegáveis**, **começando pela carga**, orçamento **só técnico** (Épico 18) | Escolha do Gustavo | Assistente linear; começar pelo guindaste; valores comerciais |
 | 08/10/2026 | Área de simulação **montada e escondida** fora da etapa ④ | O PDF captura as vistas da cena; a câmera e o nó em edição se mantêm | Desmontar a cena e remontar ao gerar o PDF |
+| 11/11/2026 | **Fluxo guiado** em 5 passos, sem orçamento; simulação 3D vira "Ajustar no 3D" (Épico 19) | Parametrização demais confundia; o engenheiro quer o essencial padronizado | Manter o orçamento; migrar os dados antigos |
+| 11/11/2026 | **Valores padrão conservadores da Ribas** (cabo 1,10 kg/m, lingada 150 kg/3 m, altura da carga 2 m, moitão TM-130 350 kg, pernas TM-130 7) declarados no resultado e no PDF; veredito segue **verde** | Tirar o "sem dado" do caminho sem esconder o que foi assumido | Campos obrigatórios; rebaixar para Atenção |
+| 11/11/2026 | Projetos salvos na versão com orçamentos são **apagados**; JSON antigo é recusado | Escolha do Gustavo: sem divergência | Migração |
 | 08/10/2026 | **Raio necessário** fica no fluxo, não no cenário salvo | É dado do pedido, não da configuração; não muda o formato salvo (`schemaVersion` 1) | Novo campo no cenário + migração |
 | 08/10/2026 | Sugestões avaliam cada configuração **com o próprio `avaliarCenario`** no raio pedido | Uma regra de capacidade só; o card mostra exatamente o que a simulação vai mostrar | Ordenar pela tabela crua |
 | 08/10/2026 | Relatório libera com o cenário salvo; cenário "sem dado" sai com a **tarja OPERAÇÃO NÃO VALIDADA** | O engenheiro pode documentar a análise sem que ela passe por validada | Bloquear a emissão |

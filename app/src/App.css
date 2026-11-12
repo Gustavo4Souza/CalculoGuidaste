@@ -2103,7 +2103,7 @@ label.checkbox--desabilitado {
   border: 1px solid var(--border-forte);
   color: var(--text-fraco);
   border-radius: 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
 }
 .tela__avancado > summary {

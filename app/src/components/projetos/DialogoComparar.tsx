@@ -19,7 +19,7 @@ const m = (v: number) => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 2
  */
 export function DialogoComparar() {
   return (
-    <Dialogo nome="comparar" titulo="Comparar cenários" largura={1100}>
+    <Dialogo nome="comparar" titulo="Comparar operações" largura={1100}>
       <TabelaComparativa />
     </Dialogo>
   )
@@ -37,7 +37,7 @@ function TabelaComparativa() {
   }, [ids])
 
   if (cenarios.length < 2) {
-    return <p className="projetos__vazio">Marque 2 ou mais cenários em "Abrir" (Projetos e cenários) para comparar.</p>
+    return <p className="projetos__vazio">Marque 2 ou mais operações em "Abrir" (Projetos e operações) para comparar.</p>
   }
 
   const linhas: { rotulo: string; valor: (c: CenarioSalvo) => string }[] = [
@@ -112,7 +112,7 @@ function TabelaComparativa() {
           ))}
         </tbody>
       </table>
-      <p className="rf-note">Resultados como foram salvos. Abra um cenário para recalculá-lo com as tabelas atuais.</p>
+      <p className="rf-note">Resultados como foram salvos. Abra uma operação para recalculá-la com as tabelas atuais.</p>
     </div>
   )
 }

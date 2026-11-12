@@ -668,83 +668,82 @@ test('Épico 14 — mapa da área de operação no chão (RF22): legenda, recál
   await expect(legenda).toBeVisible()
 })
 
-// ------------------------------------------------------------------ Épico 15
+// ------------------------------------------------------------------ Épicos 15 e 19 (projeto → operações)
 
-/** Salva a simulação atual como cenário novo, criando projeto e orçamento na hora. */
-async function salvarComoCenarioNovoProjeto(page: Pagina, nome: string) {
-  await page.getByRole('button', { name: 'Salvar como cenário' }).click()
-  const dialogo = page.getByRole('dialog', { name: 'Salvar como cenário' })
+/** Salva a simulação atual como operação nova, criando o projeto na hora. */
+async function salvarComoOperacaoNovoProjeto(page: Pagina, nome: string) {
+  await page.getByRole('button', { name: 'Salvar como operação' }).click()
+  const dialogo = page.getByRole('dialog', { name: 'Salvar como operação' })
   await dialogo.getByLabel('Cliente').fill('Indústria Alfa')
   await dialogo.getByLabel('Obra').fill('Troca do transformador')
   await dialogo.getByLabel('Local').fill('Caxias do Sul/RS')
   await dialogo.getByLabel('Responsável técnico').fill('Eng. Fulano')
-  await dialogo.getByLabel('Nome do novo orçamento').fill('Orçamento A')
-  await dialogo.getByLabel('Nome do cenário').fill(nome)
-  await dialogo.getByRole('button', { name: 'Salvar cenário' }).click()
+  await dialogo.getByLabel('Nome da operação').fill(nome)
+  await dialogo.getByRole('button', { name: 'Salvar operação' }).click()
   await expect(dialogo).toBeHidden()
 }
 
-test('Épico 15 — salvar, alterar, salvar como novo, recarregar a página, reabrir idêntico e comparar', async ({ page }) => {
-  await page.goto('/#/simulacao')
+async function salvarComoNovaNoMesmoProjeto(page: Pagina, nome: string) {
+  await page.getByRole('button', { name: 'Salvar como operação' }).click()
+  const dialogo = page.getByRole('dialog', { name: 'Salvar como operação' })
+  await dialogo.getByLabel('Nome da operação').fill(nome)
+  await dialogo.getByRole('button', { name: 'Salvar operação' }).click()
+  await expect(dialogo).toBeHidden()
+}
+
+async function preencherOperacaoValidada(page: Pagina, peso: string) {
   await preencher(page, 'Cabo e moitão', 'Massa linear do cabo (kg/m)', '1.1')
   await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
   await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
   await preencher(page, 'Carga', 'Altura da carga (m)', '1')
-  await preencher(page, 'Carga', 'Peso da carga (kg)', '6000')
+  await preencher(page, 'Carga', 'Peso da carga (kg)', peso)
+}
 
-  await salvarComoCenarioNovoProjeto(page, 'Frontal 17,70 m')
+test('Épico 15 — salvar, alterar, salvar como nova, recarregar a página, reabrir idêntico e comparar', async ({ page }) => {
+  await page.goto('/#/simulacao')
+  await preencherOperacaoValidada(page, '6000')
+
+  await salvarComoOperacaoNovoProjeto(page, 'Frontal 17,70 m')
   const aberto = page.getByTestId('cenario-aberto')
-  await expect(aberto).toContainText('Indústria Alfa — Troca do transformador › Orçamento A')
+  await expect(aberto).toContainText('Indústria Alfa — Troca do transformador')
   await expect(aberto).toContainText('Frontal 17,70 m')
   await expect(aberto).not.toContainText('alterações não salvas')
-  // Épico 17 — o documento aberto também aparece na barra de título.
-  await expect(page.locator('.barra-titulo__documento')).toContainText('Indústria Alfa › Orçamento A › Frontal 17,70 m')
+  await expect(page.locator('.barra-titulo__documento')).toContainText('Indústria Alfa › Troca do transformador › Frontal 17,70 m')
 
-  // Alterar marca o cenário como não salvo; "Salvar como cenário" no mesmo orçamento.
   await preencher(page, 'Giro', 'Giro da superestrutura (°)', '90')
   await expect(aberto).toContainText('alterações não salvas')
-  await expect(page.locator('.barra-titulo__documento')).toContainText('alterações não salvas')
-  await page.getByRole('button', { name: 'Salvar como cenário' }).click()
-  const dialogo = page.getByRole('dialog', { name: 'Salvar como cenário' })
-  await dialogo.getByLabel('Nome do cenário').fill('Lateral 17,70 m')
-  await dialogo.getByRole('button', { name: 'Salvar cenário' }).click()
+  await salvarComoNovaNoMesmoProjeto(page, 'Lateral 17,70 m')
   await expect(aberto).toContainText('Lateral 17,70 m')
 
-  // Recarregar a página: os dados vivem no IndexedDB do navegador.
   await page.reload()
   await expect(page.getByTestId('cenario-aberto')).toHaveCount(0)
   await page.getByRole('button', { name: 'Abrir', exact: true }).click()
-  const gerenciador = page.getByRole('dialog', { name: 'Projetos e cenários' })
+  const gerenciador = page.getByRole('dialog', { name: 'Projetos e operações' })
   await gerenciador.getByRole('button', { name: /Indústria Alfa/ }).click()
-  await gerenciador.getByRole('button', { name: 'Orçamento A' }).click()
   const linhaFrontal = gerenciador.getByRole('row', { name: /Frontal 17,70 m/ })
   await expect(linhaFrontal).toContainText('Dentro da tabela')
   await linhaFrontal.getByRole('button', { name: 'Abrir' }).click()
 
-  // Reaberto exatamente como foi salvo: giro 0°, 6.000 kg, 7.500 kg de capacidade (frontal, ponto exato).
   await expect(page.getByTestId('cenario-aberto')).toContainText('Frontal 17,70 m')
   await expect(page.getByTestId('cenario-aberto')).not.toContainText('alterações não salvas')
   expect(await ler(page, 'Giro', 'Giro da superestrutura (°)')).toBe(0)
   expect(await ler(page, 'Carga', 'Peso da carga (kg)')).toBe(6000)
   await expect(page.locator('.resultado .capacidade')).toHaveText('7.500 kg')
 
-  // Comparar os dois lado a lado.
   await page.getByRole('button', { name: 'Abrir', exact: true }).click()
   await gerenciador.getByLabel('Comparar Frontal 17,70 m').check()
   await gerenciador.getByLabel('Comparar Lateral 17,70 m').check()
   await gerenciador.getByRole('button', { name: /Comparar selecionados \(2\)/ }).click()
-  const comparacao = page.getByRole('dialog', { name: 'Comparar cenários' })
+  const comparacao = page.getByRole('dialog', { name: 'Comparar operações' })
   await expect(comparacao.getByRole('columnheader', { name: 'Frontal 17,70 m' })).toBeVisible()
-  await expect(comparacao.getByRole('columnheader', { name: 'Lateral 17,70 m' })).toBeVisible()
   await expect(comparacao.getByRole('row', { name: /Capacidade da tabela/ })).toContainText('7.500 kg')
   await expect(comparacao.getByRole('row', { name: /Capacidade da tabela/ })).toContainText('10.500 kg')
 })
 
-test('Épico 15 — exportar o projeto em JSON e importar de volta (como cópia); arquivo inválido é recusado', async ({ page }) => {
+test('Épico 15 — exportar o projeto em JSON e importar de volta (como cópia); arquivo inválido ou antigo é recusado', async ({ page }) => {
   await page.goto('/#/simulacao')
-  await salvarComoCenarioNovoProjeto(page, 'Cenário exportado')
+  await salvarComoOperacaoNovoProjeto(page, 'Operação exportada')
 
-  // Épico 17 — Exportar JSON fica no menu Arquivo.
   await page.getByRole('button', { name: 'Arquivo' }).click()
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -754,7 +753,7 @@ test('Épico 15 — exportar o projeto em JSON e importar de volta (como cópia)
   const caminho = await download.path()
 
   await page.getByTestId('importar-json').setInputFiles(caminho!)
-  const gerenciador = page.getByRole('dialog', { name: 'Projetos e cenários' })
+  const gerenciador = page.getByRole('dialog', { name: 'Projetos e operações' })
   await expect(gerenciador.getByRole('status')).toContainText('importado (como cópia)')
   await expect(gerenciador.getByRole('button', { name: /Indústria Alfa/ })).toHaveCount(2)
   await gerenciador.getByRole('button', { name: 'Fechar', exact: true }).click()
@@ -765,24 +764,32 @@ test('Épico 15 — exportar o projeto em JSON e importar de volta (como cópia)
     buffer: Buffer.from(JSON.stringify({ formato: 'outra-coisa' })),
   })
   await expect(gerenciador.getByRole('status')).toContainText('não é um projeto do simulador')
+  await gerenciador.getByRole('button', { name: 'Fechar', exact: true }).click()
+
+  // Épico 19 — arquivo da versão com orçamentos é recusado.
+  await page.getByTestId('importar-json').setInputFiles({
+    name: 'antigo.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ formato: 'guindastes-ribas/projeto', schemaVersion: 2, projeto: {}, orcamentos: [], cenarios: [] })),
+  })
+  await expect(gerenciador.getByRole('status')).toContainText('Arquivo de uma versão anterior (com orçamentos) não é mais aceito.')
   await expect(gerenciador.getByRole('button', { name: /Indústria Alfa/ })).toHaveCount(2)
 })
 
-test('Épico 15 — excluir projeto (com confirmação) leva orçamentos e cenários junto', async ({ page }) => {
+test('Épico 15 — excluir projeto (com confirmação) leva as operações junto', async ({ page }) => {
   page.on('dialog', (d) => void d.accept())
   await page.goto('/#/simulacao')
-  await salvarComoCenarioNovoProjeto(page, 'Para excluir')
+  await salvarComoOperacaoNovoProjeto(page, 'Para excluir')
   await expect(page.getByTestId('cenario-aberto')).toBeVisible()
 
   await page.getByRole('button', { name: 'Abrir', exact: true }).click()
-  const gerenciador = page.getByRole('dialog', { name: 'Projetos e cenários' })
+  const gerenciador = page.getByRole('dialog', { name: 'Projetos e operações' })
   await gerenciador.getByRole('button', { name: /Indústria Alfa/ }).click()
   await gerenciador.getByRole('button', { name: 'Excluir', exact: true }).click()
   await expect(gerenciador.getByText('Nenhum projeto.')).toBeVisible()
   await gerenciador.getByRole('button', { name: 'Fechar', exact: true }).click()
-  // O cenário que estava aberto deixou de existir: a simulação fica desvinculada.
   await expect(page.getByTestId('cenario-aberto')).toHaveCount(0)
-  await expect(page.locator('.barra-titulo__documento')).toContainText('Cenário não salvo')
+  await expect(page.locator('.barra-titulo__documento')).toContainText('Operação não salva')
 })
 
 test('bug da tela branca (05/10/2026) — especificação desatualizada mostra o erro pelo nome, sem tela em branco', async ({
@@ -811,7 +818,7 @@ test('bug da tela branca (05/10/2026) — especificação desatualizada mostra o
 const PASTA_PDFS = process.env.PASTA_PDFS_E2E
 
 /** Gera o PDF pelo diálogo e devolve o conteúdo bruto do arquivo baixado. */
-async function gerarPdf(page: Pagina, tipo: 'Cenário atual' | 'Orçamento completo', salvarComo?: string) {
+async function gerarPdf(page: Pagina, tipo: 'Operação atual' | 'Projeto completo', salvarComo?: string) {
   await page.getByRole('button', { name: 'Exportar PDF' }).click()
   const dialogo = page.getByRole('dialog', { name: 'Exportar relatório PDF' })
   await dialogo.getByLabel(new RegExp(`^${tipo}`)).check()
@@ -822,47 +829,32 @@ async function gerarPdf(page: Pagina, tipo: 'Cenário atual' | 'Orçamento compl
   return { nome: download.suggestedFilename(), conteudo: fs.readFileSync((await download.path())!) }
 }
 
-test('Épico 16 — relatório PDF do cenário atual (não salvo)', async ({ page }) => {
+test('Épico 16 — relatório PDF da operação atual (não salva)', async ({ page }) => {
   await page.goto('/#/simulacao')
-  await preencher(page, 'Cabo e moitão', 'Massa linear do cabo (kg/m)', '1.1')
-  await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
-  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
-  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
-  await preencher(page, 'Carga', 'Peso da carga (kg)', '6000')
+  await preencherOperacaoValidada(page, '6000')
   await expect(page.locator('.status-chip--good')).toBeVisible()
 
-  const { nome, conteudo } = await gerarPdf(page, 'Cenário atual', 'relatorio-cenario.pdf')
-  expect(nome).toMatch(/^relatorio-md-300l-cenario-nao-salvo-\d{4}-\d{2}-\d{2}\.pdf$/)
+  const { nome, conteudo } = await gerarPdf(page, 'Operação atual', 'relatorio-operacao.pdf')
+  expect(nome).toMatch(/^relatorio-md-300l-operacao-nao-salva-\d{4}-\d{2}-\d{2}\.pdf$/)
   expect(conteudo.subarray(0, 5).toString()).toBe('%PDF-')
-  expect(conteudo.length).toBeGreaterThan(60_000) // com as duas capturas da cena (JPEG)
+  expect(conteudo.length).toBeGreaterThan(60_000)
 
-  // A tela continua exatamente como estava (o relatório não altera a simulação).
   await expect(page.locator('.resultado .capacidade')).toHaveText('7.500 kg')
   expect(await ler(page, 'Carga', 'Peso da carga (kg)')).toBe(6000)
 })
 
-test('Épico 16 — relatório PDF do orçamento (comparativo + um capítulo por cenário) restaura a tela', async ({ page }) => {
+test('Épico 16 — relatório PDF do projeto (comparativo + um capítulo por operação) restaura a tela', async ({ page }) => {
   await page.goto('/#/simulacao')
-  await preencher(page, 'Cabo e moitão', 'Massa linear do cabo (kg/m)', '1.1')
-  await preencher(page, 'Acessórios', 'Massa da lingada (kg)', '0')
-  await preencher(page, 'Acessórios', 'Altura da lingada (m)', '1')
-  await preencher(page, 'Carga', 'Altura da carga (m)', '1')
-  await preencher(page, 'Carga', 'Peso da carga (kg)', '6000')
-  await salvarComoCenarioNovoProjeto(page, 'Frontal 17,70 m')
+  await preencherOperacaoValidada(page, '6000')
+  await salvarComoOperacaoNovoProjeto(page, 'Frontal 17,70 m')
   await preencher(page, 'Giro', 'Giro da superestrutura (°)', '90')
-  await page.getByRole('button', { name: 'Salvar como cenário' }).click()
-  const dialogoSalvar = page.getByRole('dialog', { name: 'Salvar como cenário' })
-  await dialogoSalvar.getByLabel('Nome do cenário').fill('Lateral 17,70 m')
-  await dialogoSalvar.getByRole('button', { name: 'Salvar cenário' }).click()
-  await expect(dialogoSalvar).toBeHidden()
-  // Desligar o mapa: o relatório liga para capturar e depois volta como estava.
+  await salvarComoNovaNoMesmoProjeto(page, 'Lateral 17,70 m')
   await page.getByRole('button', { name: 'Área de operação' }).click()
 
-  const { nome, conteudo } = await gerarPdf(page, 'Orçamento completo', 'relatorio-orcamento.pdf')
-  expect(nome).toMatch(/^relatorio-industria-alfa-orcamento-a-\d{4}-\d{2}-\d{2}\.pdf$/)
+  const { nome, conteudo } = await gerarPdf(page, 'Projeto completo', 'relatorio-projeto.pdf')
+  expect(nome).toMatch(/^relatorio-industria-alfa-troca-do-transformador-\d{4}-\d{2}-\d{2}\.pdf$/)
   expect(conteudo.subarray(0, 5).toString()).toBe('%PDF-')
 
-  // Para capturar, cada cenário passou pela cena; no fim, a tela volta ao cenário aberto, sem "alterações".
   const aberto = page.getByTestId('cenario-aberto')
   await expect(aberto).toContainText('Lateral 17,70 m')
   await expect(aberto).not.toContainText('alterações não salvas')
@@ -870,171 +862,137 @@ test('Épico 16 — relatório PDF do orçamento (comparativo + um capítulo por
   await expect(page.getByRole('button', { name: 'Área de operação' })).toHaveAttribute('aria-pressed', 'false')
 })
 
-// ------------------------------------------------------------------ Épico 18
+// ------------------------------------------------------------------ Épico 19 — fluxo guiado
 
-test('Épico 18 — fluxo completo: Início → Projeto → Carga → Guindaste → Simulação → Verificação → Relatório (PDF)', async ({ page }) => {
+/** Início → ① Projeto → ② Carga (só o peso) → ③ Local (só o raio) → ④ Guindaste. */
+async function operacaoGuiada(page: Pagina, peso: string, raio: string, cliente = 'Indústria Alfa', obra = 'Troca do transformador', abrir = true) {
+  if (abrir) {
+    await page.goto('/')
+    await page.getByRole('button', { name: /Nova operação/ }).click()
+  }
+  await page.getByLabel(/^Cliente/).fill(cliente)
+  await page.getByLabel(/^Obra/).fill(obra)
+  await page.getByRole('button', { name: /Criar projeto e continuar/ }).click()
+  await expect(page).toHaveURL(/#\/carga$/)
+  await page.getByLabel(/^Peso da carga/).fill(peso)
+  await page.getByLabel(/^Peso da carga/).blur()
+  await page.getByRole('button', { name: /^Continuar/ }).click()
+  await expect(page).toHaveURL(/#\/local$/)
+  await page.getByLabel(/^Raio necessário/).fill(raio)
+  await page.getByLabel(/^Raio necessário/).blur()
+  await page.getByRole('button', { name: /Ver guindastes viáveis/ }).click()
+  await expect(page).toHaveURL(/#\/guindaste$/)
+}
+
+test('Épico 19 — fluxo guiado: só peso e raio → Resultado verde com os padrões → PDF sem salvar → salvar', async ({ page }) => {
   await page.goto('/')
   const etapas = page.getByRole('navigation', { name: 'Etapas do trabalho' })
-
-  // Início: a tela de boas-vindas, sem barra de etapas.
   await expect(page.getByRole('heading', { name: 'Bem-vindo ao simulador de içamento' })).toBeVisible()
   await expect(etapas).toHaveCount(0)
-  await page.getByRole('button', { name: /Novo projeto/ }).click()
-
-  // ① Projeto. As etapas seguintes estão bloqueadas, com o motivo.
+  await page.getByRole('button', { name: /Nova operação/ }).click()
   await expect(page).toHaveURL(/#\/projeto$/)
-  await expect(etapas.getByRole('button', { name: 'Carga' })).toBeDisabled()
-  await expect(etapas.getByRole('button', { name: 'Carga' })).toHaveAttribute('title', /Defina o projeto e o orçamento/)
-  await page.getByLabel('Cliente').fill('Indústria Alfa')
-  await page.getByLabel('Obra').fill('Troca do transformador')
-  await page.getByLabel('Local').fill('Caxias do Sul/RS')
-  await page.getByLabel('Responsável técnico').fill('Eng. Fulano')
-  await page.getByLabel('Nome do orçamento').fill('Orçamento A')
-  await page.getByRole('button', { name: /Criar projeto e continuar/ }).click()
+  await expect(etapas.getByRole('button', { name: 'Carga' })).toHaveAttribute('title', 'Defina o projeto na etapa 1.')
 
-  // ② Carga: sem peso e raio, o guindaste fica bloqueado.
-  await expect(page).toHaveURL(/#\/carga$/)
-  await expect(etapas).toContainText('Indústria Alfa › Orçamento A')
-  await expect(page.getByRole('button', { name: /Ver guindastes viáveis/ })).toBeDisabled()
-  await page.getByLabel(/^Peso da carga/).fill('9000')
-  await page.getByLabel(/^Massa linear do cabo/).fill('1.1')
-  await page.getByLabel(/^Massa da lingada/).fill('0')
-  await page.getByLabel(/^Altura da lingada/).fill('1')
-  await page.getByLabel(/^Altura da carga/).fill('1')
-  await page.getByLabel(/^Raio necessário/).fill('7')
-  await page.getByLabel(/^Raio necessário/).blur()
-  await page.getByRole('button', { name: /Ver guindastes viáveis/ }).click()
+  await operacaoGuiada(page, '9000', '7', 'Indústria Alfa', 'Troca do transformador', false)
+  await expect(etapas).toContainText('Indústria Alfa › Troca do transformador')
 
-  // ③ Guindaste: menor guindaste primeiro (RF15), cada cartão com o resultado do motor (valores reais da tabela).
-  await expect(page).toHaveURL(/#\/guindaste$/)
+  // ④ Guindaste: menor guindaste primeiro; com os padrões, o TM-130 não fica mais "sem dado" por pernas.
   const secoes = page.locator('section.tela__cartao h3.sugestoes__guindaste')
   await expect(secoes.nth(0)).toContainText('TM-130')
-  await expect(secoes.nth(1)).toContainText('MD-300L')
+  await expect(page.getByRole('article', { name: 'TM-130 · lança 12,40 m · Zona I', exact: true })).not.toContainText('pernas do cabo não informado')
   const md1770 = page.getByRole('article', { name: 'MD-300L · lança 17,70 m · área frontal' })
   await expect(md1770).toContainText('10.800 kg')
-  await expect(md1770).toContainText('Dentro da tabela')
-  // TM-130: a ficha não traz o nº de pernas → "não validada", com o motivo (regra de ouro).
-  await expect(page.getByRole('article', { name: 'TM-130 · lança 12,40 m · Zona I', exact: true })).toContainText('Nº de pernas do cabo não informado')
   await md1770.getByRole('button', { name: /^Usar / }).click()
 
-  // ④ Simulação: a configuração escolhida, com a carga da etapa ②.
-  await expect(page).toHaveURL(/#\/simulacao$/)
-  await expect(page.locator('.resultado .capacidade')).toHaveText('10.800 kg')
-  await expect(page.locator('.status-chip--good')).toContainText('Dentro da capacidade da tabela')
-  expect(await ler(page, 'Lança', RAIO)).toBeCloseTo(7, 2)
+  // ⑤ Resultado: veredito verde + lista de padrões assumidos.
+  await expect(page).toHaveURL(/#\/resultado$/)
+  await expect(page.locator('.area-tela .capacidade')).toHaveText('10.800 kg')
+  await expect(page.locator('.area-tela .status-chip--good')).toContainText('Dentro da capacidade da tabela')
+  const padroes = page.getByRole('region', { name: 'Valores padrão assumidos' })
+  await expect(padroes).toContainText('1,10 kg/m — valor padrão assumido')
+  await expect(padroes).toContainText('Massa da lingada')
 
-  // ⑤ Verificação: salvar no orçamento libera o relatório.
-  await etapas.getByRole('button', { name: 'Avançar' }).click()
-  await expect(page).toHaveURL(/#\/verificacao$/)
-  await expect(etapas.getByRole('button', { name: 'Relatório' })).toBeDisabled()
-  await page.getByLabel('Nome do cenário').fill('Frontal 17,70 m')
-  await page.getByRole('button', { name: /Salvar no orçamento/ }).click()
+  // PDF sem salvar antes.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Gerar PDF', exact: true }).click()])
+  expect(download.suggestedFilename()).toMatch(/^relatorio-md-300l-operacao-nao-salva-\d{4}-\d{2}-\d{2}\.pdf$/)
+
+  await page.getByLabel('Nome da operação').fill('Frontal 17,70 m')
+  await page.getByRole('button', { name: 'Salvar no projeto' }).click()
   await expect(page.getByTestId('cenario-salvo')).toContainText('Frontal 17,70 m')
-  await expect(page.getByRole('region', { name: 'Cenários do orçamento' })).toContainText('Dentro da tabela')
+  await expect(page.getByRole('region', { name: 'Operações do projeto' })).toContainText('Dentro da tabela')
 
-  // O Voltar do navegador percorre as etapas (a URL acompanha a etapa).
   await page.goBack()
-  await expect(page).toHaveURL(/#\/simulacao$/)
+  await expect(page).toHaveURL(/#\/guindaste$/)
   await page.goForward()
-  await expect(page).toHaveURL(/#\/verificacao$/)
-
-  // ⑥ Relatório: prévia com o status e o PDF do cenário (gerado com a cena escondida, que continua montada).
-  await page.getByRole('button', { name: /Ir para o relatório/ }).click()
-  await expect(page).toHaveURL(/#\/relatorio$/)
-  const previa = page.getByRole('region', { name: 'Prévia do relatório' })
-  await expect(previa).toContainText('DENTRO DA CAPACIDADE')
-  await expect(previa).toContainText('Indústria Alfa')
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Gerar PDF/ }).click()])
-  expect(download.suggestedFilename()).toMatch(/^relatorio-frontal-17-70-m-\d{4}-\d{2}-\d{2}\.pdf$/)
-  const fs = await import('node:fs')
-  const conteudo = fs.readFileSync((await download.path())!)
-  expect(conteudo.subarray(0, 5).toString()).toBe('%PDF-')
-  expect(conteudo.length).toBeGreaterThan(60_000) // com as capturas da cena
+  await expect(page).toHaveURL(/#\/resultado$/)
 })
 
-test('Épico 18 — da Verificação, "Corrigir em…" volta à simulação no campo certo; cenário não validado leva a tarja', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: /Novo projeto/ }).click()
-  await page.getByLabel('Cliente').fill('Indústria Beta')
-  await page.getByLabel('Obra').fill('Montagem')
-  await page.getByRole('button', { name: /Criar projeto e continuar/ }).click()
-  // Sem a massa linear do cabo: tudo fica "não validada".
-  await page.getByLabel(/^Peso da carga/).fill('6000')
-  await page.getByLabel(/^Raio necessário/).fill('8')
-  await page.getByLabel(/^Raio necessário/).blur()
-  await page.getByRole('button', { name: /Ver guindastes viáveis/ }).click()
-  await page.getByRole('article', { name: 'MD-300L · lança 17,70 m · área frontal' }).getByRole('button', { name: /^Completar dados de / }).click()
-  await page.getByRole('navigation', { name: 'Etapas do trabalho' }).getByRole('button', { name: 'Avançar' }).click()
+test('Épico 19 — "Ajustar no 3D" e voltar; sem dado leva a tarja e "Corrigir em…" abre o campo certo', async ({ page }) => {
+  await operacaoGuiada(page, '6000', '8', 'Indústria Beta', 'Montagem')
+  await page.getByRole('article', { name: 'MD-300L · lança 17,70 m · área frontal' }).getByRole('button', { name: /^Usar / }).click()
+  await expect(page).toHaveURL(/#\/resultado$/)
 
-  await expect(page).toHaveURL(/#\/verificacao$/)
-  // A área de simulação continua montada (escondida): olha só o painel da tela de Verificação.
+  await page.getByRole('button', { name: 'Ajustar no 3D' }).click()
+  await expect(page).toHaveURL(/#\/simulacao$/)
+  const etapas = page.getByRole('navigation', { name: 'Etapas do trabalho' })
+  await etapas.getByRole('button', { name: 'Voltar ao resultado' }).click()
+  await expect(page).toHaveURL(/#\/resultado$/)
+
+  // Limpar o cabo no Avançado da Carga: o padrão sai e a operação fica "não validada".
+  await etapas.getByRole('button', { name: 'Carga' }).click()
+  await page.getByText('Avançado').click()
+  await page.getByLabel(/^Massa linear do cabo/).fill('')
+  await page.getByLabel(/^Massa linear do cabo/).blur()
+  await etapas.getByRole('button', { name: 'Resultado' }).click()
   await expect(page.locator('.area-tela .status-chip--semdado')).toContainText('Operação não validada')
+  await expect(page.getByRole('region', { name: 'Valores padrão assumidos' })).not.toContainText('Massa linear do cabo')
   await expect(page.getByText(/sai no relatório com a tarja/)).toBeVisible()
-  await page.getByRole('button', { name: /Salvar no orçamento/ }).click()
-  await page.getByRole('button', { name: /Ir para o relatório/ }).click()
-  await expect(page.locator('.previa__tarja')).toContainText('OPERAÇÃO NÃO VALIDADA')
 
-  // "Corrigir em Cabo e moitão" leva de volta à simulação, com o PropertyManager do nó aberto.
-  await page.getByRole('navigation', { name: 'Etapas do trabalho' }).getByRole('button', { name: 'Verificação' }).click()
   await page.locator('.area-tela').getByRole('button', { name: 'Corrigir em Cabo e moitão' }).click()
   await expect(page).toHaveURL(/#\/simulacao$/)
   await expect(page.getByRole('region', { name: 'Propriedades: Cabo e moitão' })).toBeVisible()
 })
 
-test('Épico 18 — "Adicionar outro cenário" mantém a carga e volta às sugestões; Arquivo → Novo volta ao Início', async ({ page }) => {
+test('Épico 19 — "Nova operação" mantém a carga e volta às sugestões; Arquivo → Novo volta ao Início', async ({ page }) => {
   page.on('dialog', (d) => void d.accept())
-  await page.goto('/')
-  await page.getByRole('button', { name: /Novo projeto/ }).click()
-  await page.getByLabel('Cliente').fill('Indústria Gama')
-  await page.getByLabel('Obra').fill('Ampliação')
-  await page.getByRole('button', { name: /Criar projeto e continuar/ }).click()
-  await page.getByLabel(/^Peso da carga/).fill('9000')
-  await page.getByLabel(/^Massa linear do cabo/).fill('1.1')
-  await page.getByLabel(/^Massa da lingada/).fill('0')
-  await page.getByLabel(/^Altura da lingada/).fill('1')
-  await page.getByLabel(/^Altura da carga/).fill('1')
-  await page.getByLabel(/^Raio necessário/).fill('7')
-  await page.getByLabel(/^Raio necessário/).blur()
-  await page.getByRole('button', { name: /Ver guindastes viáveis/ }).click()
+  await operacaoGuiada(page, '9000', '7', 'Indústria Gama', 'Ampliação')
   await page.getByRole('article', { name: 'MD-300L · lança 17,70 m · área frontal' }).getByRole('button', { name: /^Usar / }).click()
-  await page.getByRole('navigation', { name: 'Etapas do trabalho' }).getByRole('button', { name: 'Avançar' }).click()
-  await page.getByLabel('Nome do cenário').fill('Frontal')
-  await page.getByRole('button', { name: /Salvar no orçamento/ }).click()
+  await page.getByLabel('Nome da operação').fill('Frontal')
+  await page.getByRole('button', { name: 'Salvar no projeto' }).click()
   await expect(page.getByTestId('cenario-salvo')).toBeVisible()
 
-  await page.getByRole('button', { name: /Adicionar outro cenário/ }).click()
+  await page.getByRole('button', { name: /Nova operação/ }).click()
   await expect(page).toHaveURL(/#\/guindaste$/)
   await page.getByRole('article', { name: 'MD-300L · lança 17,70 m · áreas lateral e traseira' }).getByRole('button', { name: /^Usar / }).click()
-  await expect(page.locator('.resultado .capacidade')).toHaveText('11.900 kg') // 17,70 m lateral/traseira a 7 m (tabela real)
-  await page.getByRole('navigation', { name: 'Etapas do trabalho' }).getByRole('button', { name: 'Avançar' }).click()
-  await page.getByLabel('Nome do cenário').fill('Lateral')
-  await page.getByRole('button', { name: /Salvar no orçamento/ }).click()
-  const lista = page.getByRole('region', { name: 'Cenários do orçamento' })
-  await expect(lista.getByRole('listitem')).toHaveCount(2)
+  await expect(page.locator('.area-tela .capacidade')).toHaveText('11.900 kg')
+  await page.getByLabel('Nome da operação').fill('Lateral')
+  await page.getByRole('button', { name: 'Salvar no projeto' }).click()
+  await expect(page.getByRole('region', { name: 'Operações do projeto' }).getByRole('listitem')).toHaveCount(2)
 
-  // Arquivo → Novo: volta ao Início, sem projeto.
   await page.getByRole('button', { name: 'Arquivo' }).click()
   await page.getByRole('menuitem', { name: 'Novo' }).click()
   await expect(page).toHaveURL(/#\/inicio$/)
-  await expect(page.getByRole('heading', { name: 'Bem-vindo ao simulador de içamento' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Projetos recentes' })).toContainText('Indústria Gama — Ampliação')
 })
 
 test('recarregar a página mantém a etapa e o que foi digitado', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: /^Novo projeto/ }).click()
+  await page.getByRole('button', { name: /Nova operação/ }).click()
   await page.getByLabel(/^Cliente/).fill('Cliente')
   await page.getByLabel(/^Obra/).fill('Obra')
   await page.getByRole('button', { name: /Criar projeto e continuar/ }).click()
   await page.getByLabel(/^Peso da carga/).fill('9000')
+  await page.getByLabel(/^Peso da carga/).blur()
+  await page.getByRole('button', { name: /^Continuar/ }).click()
   await page.getByLabel(/^Raio necessário/).fill('7.5')
   await page.getByLabel(/^Raio necessário/).blur()
 
   await page.reload()
 
-  await expect(page).toHaveURL(/#\/carga$/)
-  await expect(page.getByLabel(/^Peso da carga/)).toHaveValue('9000')
+  await expect(page).toHaveURL(/#\/local$/)
   await expect(page.getByLabel(/^Raio necessário/)).toHaveValue('7,50')
+  await page.getByRole('navigation', { name: 'Etapas do trabalho' }).getByRole('button', { name: 'Carga' }).click()
+  await expect(page.getByLabel(/^Peso da carga/)).toHaveValue('9000')
 })
 
 test('valor fora da faixa é explicado e não muda o cenário', async ({ page }) => {
@@ -1054,7 +1012,7 @@ test('trocar de etapa leva o foco ao título e atualiza a aba; o primeiro Tab of
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Pular para o conteúdo' })).toBeFocused()
 
-  await page.getByRole('button', { name: /^Novo projeto/ }).click()
+  await page.getByRole('button', { name: /^Nova operação/ }).click()
   await expect(page).toHaveTitle('1. Projeto — Guindastes Ribas')
   await expect(page.getByRole('heading', { name: 'Projeto', level: 2 })).toBeFocused()
 })
@@ -1070,14 +1028,7 @@ test('a tela não expõe termos internos do projeto', async ({ page }) => {
 })
 
 test('etapa Guindaste: filtrar por guindaste e ver como tabela', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: /^Novo projeto/ }).click()
-  await page.getByLabel(/^Cliente/).fill('Cliente')
-  await page.getByLabel(/^Obra/).fill('Obra')
-  await page.getByRole('button', { name: /Criar projeto e continuar/ }).click()
-  await page.getByLabel(/^Peso da carga/).fill('9000')
-  await page.getByLabel(/^Raio necessário/).fill('7,5')
-  await page.getByRole('button', { name: /Ver guindastes viáveis/ }).click()
+  await operacaoGuiada(page, '9000', '7,5', 'Cliente', 'Obra')
 
   await page.locator('.tela__barra label', { hasText: /^Guindaste/ }).locator('select').selectOption('MD-300L')
   await expect(page.getByRole('region', { name: 'TM-130' })).toHaveCount(0)

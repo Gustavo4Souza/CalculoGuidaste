@@ -11,7 +11,7 @@ aliases:
 
 # 🖥️ Interface
 
-Interface no padrão do **SolidWorks** em tema claro, em tela cheia (100vh, sem rolagem da página). O Épico 12 trouxe a estrutura CAD; o [[Épico 17 — Visual SolidWorks|Épico 17]] aproximou o visual e a interação do SolidWorks e reorganizou o resultado para o engenheiro não ter dúvida. O fluxo de telas (Início → Relatório) é o [[Épico 18 — Fluxo de telas|Épico 18]].
+Interface no padrão do **SolidWorks** em tema claro, em tela cheia (100vh, sem rolagem da página). O Épico 12 trouxe a estrutura CAD; o [[Épico 17 — Visual SolidWorks|Épico 17]] aproximou o visual e a interação do SolidWorks e reorganizou o resultado para o engenheiro não ter dúvida. O fluxo de telas é o [[Épico 18 — Fluxo de telas|Épico 18]], simplificado no [[Épico 19 — Fluxo guiado|Épico 19]].
 
 > [!important] Regras de clareza
 > - O **veredito vem primeiro, em frase**: Operação aprovada · Aprovada com atenção · Operação reprovada · **Operação não validada**. Os mesmos nomes na tela, nos diálogos e no PDF.
@@ -22,7 +22,15 @@ Interface no padrão do **SolidWorks** em tema claro, em tela cheia (100vh, sem 
 > - Comando indisponível fica **desabilitado com o motivo**, não some.
 > - Sem dado, as verificações aparecem como **parciais (?)**: um ✔ com somatório incompleto enganaria.
 
-## Fluxo de telas (Épico 18)
+## Fluxo guiado (Épico 19)
+
+```
+Início ─▶ ① Projeto ─▶ ② Carga ─▶ ③ Local ─▶ ④ Guindaste ─▶ ⑤ Resultado   (+ "Ajustar no 3D")
+```
+
+- Só **peso** e **raio** são obrigatórios; o resto fica recolhido em **Avançado**, com selo "padrão" nos valores conservadores da Ribas. O Resultado lista os **valores padrão assumidos**, salva no projeto e gera o PDF sem precisar salvar antes. Não há mais orçamento. Detalhe em [[Épico 19 — Fluxo guiado]].
+
+### Histórico — fluxo do Épico 18
 
 ```
 Início ─▶ ① Projeto ─▶ ② Carga ─▶ ③ Guindaste ─▶ ④ Simulação ─▶ ⑤ Verificação ─▶ ⑥ Relatório

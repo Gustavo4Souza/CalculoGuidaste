@@ -17,8 +17,8 @@ Dados que **só a empresa pode confirmar**. Enquanto não vierem, o simulador re
 
 | # | Pergunta | Como o simulador se comporta hoje | Como obter |
 |---|---|---|---|
-| 1 | **Massa linear do cabo 5/8"** instalado (kg/m) | Campo vazio → sem dado (a não ser que o engenheiro sobrescreva a massa do cabo) | Certificado do cabo do fornecedor |
-| 2 | **Nº de pernas do cabo do TM-130** | Campo vazio → sem dado | Contar as pernas no moitão do equipamento |
+| 1 | **Massa linear do cabo 5/8"** instalado (kg/m) | Padrão conservador 1,10 kg/m (Épico 19), declarado no resultado e no PDF | Certificado do cabo do fornecedor |
+| 2 | **Massa da lingada, altura da lingada e moitão do TM-130** | Padrões conservadores (150 kg, 3,0 m, 350 kg — Épico 19) | Lista de acessórios da Ribas |
 | 3 | **A unidade TM-130 tem JIB?** | JIB do TM-130 desligado (tabela pronta nos dados) | Inspeção visual ou nota fiscal/lista de entrega |
 | 4 | **Para que lado do caminhão aponta o 0° do diagrama do TM-130?** | Convenção: traseira. Só afeta o desenho; o relatório traz um aviso | Ver onde fica a Zona I no equipamento real |
 | 5 | **Medidas não cotadas** nos desenhos (≈) | Valores aproximados marcados com ≈ | Medição no equipamento ou desenho do fabricante |
@@ -35,6 +35,7 @@ Dados que **só a empresa pode confirmar**. Enquanto não vierem, o simulador re
 
 | Data | Pergunta | Resposta | O que mudou |
 |---|---|---|---|
+| 11/11/2026 | Nº de pernas do cabo do TM-130 (LN 130 TM BR) | Até 7 na lança principal (3 roldanas na cabeça + 3 no moitão + ancoragem; 3,8 t por perna; cabo 5/8" com 100 m); 1 no JIB — informado pelo Gustavo | Padrão 7 (JIB 1) em `config/padroesRibas.ts` |
 | 06/10/2026 | Critério do setor frontal do MD-300L | Setor de 110° = ±55° | `provisorio: false`; versão do critério `2026-10-06-1` |
 | 06/10/2026 | Ângulo máximo da lança do MD-300L | 85°, do desenho (p.4) | Fonte "ficha p.4", sem ≈ |
 | 06/10/2026 | Nº de pernas do TM-130 | Não consta; não deduzir pelas roldanas | Campo pode ficar vazio; TM-130 começa vazio |

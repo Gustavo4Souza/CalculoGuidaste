@@ -69,7 +69,7 @@ export async function emitirRelatorioDoCenarioAtual(): Promise<void> {
   const { cenario, origens } = useSimulacaoStore.getState()
   const aberto = useProjetosStore.getState().aberto
   const parametros = structuredClone(cenario)
-  const nome = aberto?.cenario.nome ?? `${parametros.guindasteId} (cenário não salvo)`
+  const nome = aberto?.cenario.nome ?? `${parametros.guindasteId} (operação não salva)`
   const modelo = montarRelatorioCenario({
     parametros,
     nome,

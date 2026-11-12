@@ -31,23 +31,23 @@ export function useComandos(abrirSeletorDeArquivo: () => void) {
     rotulo: 'Novo',
     dica: 'Volta ao Início para começar um projeto novo (Épico 18)',
     executar: () => {
-      if (alterado && !window.confirm('Há alterações não salvas no cenário aberto. Descartar?')) return
+      if (alterado && !window.confirm('Há alterações não salvas na operação aberta. Descartar?')) return
       reiniciar()
     },
   }
   const abrir: Comando = {
     rotulo: 'Abrir',
-    dica: 'Projetos, orçamentos e cenários salvos',
+    dica: 'Projetos e operações salvas',
     executar: () => abrirDialogo('projetos'),
   }
   const salvarCmd: Comando = {
     rotulo: 'Salvar',
-    dica: aberto ? `Sobrescreve o cenário "${aberto.cenario.nome}"` : 'Salva a simulação como um cenário novo',
+    dica: aberto ? `Sobrescreve a operação "${aberto.cenario.nome}"` : 'Salva a simulação como uma operação nova',
     executar: () => (aberto ? void salvar() : abrirDialogo('salvar')),
   }
   const salvarComo: Comando = {
-    rotulo: 'Salvar como cenário',
-    dica: 'Grava a simulação atual como um cenário novo num orçamento',
+    rotulo: 'Salvar como operação',
+    dica: 'Grava a simulação atual como uma operação nova num projeto',
     executar: () => abrirDialogo('salvar'),
   }
   const importar: Comando = {
@@ -57,7 +57,7 @@ export function useComandos(abrirSeletorDeArquivo: () => void) {
   }
   const exportarJson: Comando = {
     rotulo: 'Exportar JSON',
-    dica: 'Exporta o projeto (todos os orçamentos e cenários) em JSON',
+    dica: 'Exporta o projeto (todas as operações) em JSON',
     executar: async () => {
       if (projetoParaExportar) baixarArquivoDeProjeto(await exportarProjeto(projetoParaExportar))
     },
@@ -65,7 +65,7 @@ export function useComandos(abrirSeletorDeArquivo: () => void) {
   }
   const exportarPdf: Comando = {
     rotulo: 'Exportar PDF',
-    dica: 'Relatório PDF do cenário atual ou do orçamento',
+    dica: 'Relatório PDF da operação atual ou do projeto',
     executar: () => abrirDialogo('pdf'),
   }
   const buscarPorPeso: Comando = {
@@ -74,8 +74,8 @@ export function useComandos(abrirSeletorDeArquivo: () => void) {
     executar: () => abrirDialogo('busca'),
   }
   const comparar: Comando = {
-    rotulo: 'Comparar cenários',
-    dica: 'Em Abrir, marque 2 ou mais cenários e clique em "Comparar selecionados"',
+    rotulo: 'Comparar operações',
+    dica: 'Em Abrir, marque 2 ou mais operações e clique em "Comparar selecionados"',
     executar: () => abrirDialogo('projetos'),
   }
 

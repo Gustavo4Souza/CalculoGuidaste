@@ -149,7 +149,7 @@ export function BarraDeTitulo() {
           </>
         ) : (
           <>
-            <strong>Cenário não salvo</strong>
+            <strong>Operação não salva</strong>
             <span className="barra-titulo__caminho"> — {CATALOGO[guindasteId].guindaste.nome}</span>
           </>
         )}

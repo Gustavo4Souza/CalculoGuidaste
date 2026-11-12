@@ -11,6 +11,13 @@ aliases:
 
 # ✅ Próximos Passos
 
+## Fluxo guiado (Épico 19)
+
+- [x] Orçamento retirado; fluxo Projeto → Carga → Local → Guindaste → Resultado com "Avançado" → [[Épico 19 — Fluxo guiado]]
+- [x] Valores padrão conservadores da Ribas, declarados no resultado e no PDF
+- [ ] Verificação do tiro por perna (3,8 t por perna do cabo 5/8")
+- [ ] Trocar os padrões pelos dados reais quando a Ribas mandar
+
 ## Fluxo de telas (Épico 18)
 
 - [x] Store do fluxo + telas Início, Projeto, Carga, Guindaste, Verificação e Relatório → [[Épico 18 — Fluxo de telas]]

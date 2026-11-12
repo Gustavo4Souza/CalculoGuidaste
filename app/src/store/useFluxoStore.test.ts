@@ -17,7 +17,7 @@ describe('fluxo guiado (Épico 19)', () => {
     expect(useFluxoStore.getState().etapa).toBe('carga')
   })
 
-  it('escolher o card do TM-130 leva ao Resultado com as 5 origens de padrão', () => {
+  it('escolher o card do TM-130 leva ao Resultado com as 6 origens de padrão', () => {
     useFluxoStore.getState().iniciarOperacao(PROJETO)
     useSimulacaoStore.getState().atualizarCenario((c) => void (c.carga.pesoKg = 5000))
     useFluxoStore.getState().definirRaioNecessario(7)
@@ -25,7 +25,7 @@ describe('fluxo guiado (Épico 19)', () => {
     const base = baseDoPedido(CATALOGO['TM-130'], cenario, origens)
     useFluxoStore.getState().escolherConfiguracao(base.parametros, base.origens)
     expect(useFluxoStore.getState().etapa).toBe('resultado')
-    expect(Object.keys(useSimulacaoStore.getState().origens)).toHaveLength(5)
+    expect(Object.keys(useSimulacaoStore.getState().origens)).toHaveLength(6)
   })
 
   it('"Ajustar no 3D" e "Voltar ao resultado"', () => {

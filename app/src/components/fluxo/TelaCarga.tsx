@@ -65,6 +65,7 @@ export function TelaCarga() {
             aoMudar={(v) => atualizar((c) => void (c.carga.larguraM = Math.max(0, v)))}
             aoLimpar={() => atualizar((c) => void (c.carga.larguraM = null))} />
           <CampoParametro rotulo="Altura da carga" unidade="m" valor={carga.alturaM} min={0}
+            padrao={origens['carga.alturaM'] === 'padrao'}
             aoMudar={(v) => atualizar((c) => void (c.carga.alturaM = Math.max(0, v)))}
             aoLimpar={() => atualizar((c) => void (c.carga.alturaM = null))} />
         </div>

@@ -80,7 +80,7 @@ export function baseDoPedido(
   // Campos copiados do pedido herdam a origem do pedido; pernas e moitão dependem
   // do guindaste e recebem o padrão sobre a ficha DESTE guindaste.
   const herdadas: OrigensDosCampos = {}
-  for (const c of ['cabo.massaLinearKgM', 'acessorios.massaLingadaKg', 'acessorios.alturaLingadaM'] as const) {
+  for (const c of ['cabo.massaLinearKgM', 'acessorios.massaLingadaKg', 'acessorios.alturaLingadaM', 'carga.alturaM'] as const) {
     if (origensDoPedido[c]) herdadas[c] = 'padrao'
   }
   const { parametros, origens } = aplicarPadroes(p)

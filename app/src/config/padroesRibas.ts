@@ -19,6 +19,7 @@ export type CampoComPadrao =
   | 'moitao.massaKg'
   | 'acessorios.massaLingadaKg'
   | 'acessorios.alturaLingadaM'
+  | 'carga.alturaM'
 
 /** Ausente = informado pelo engenheiro ou vindo da ficha. */
 export type OrigensDosCampos = Partial<Record<CampoComPadrao, 'padrao'>>
@@ -29,6 +30,7 @@ export const CAMPOS_COM_PADRAO: readonly CampoComPadrao[] = [
   'moitao.massaKg',
   'acessorios.massaLingadaKg',
   'acessorios.alturaLingadaM',
+  'carga.alturaM',
 ]
 
 export interface PadraoRibas {
@@ -61,6 +63,14 @@ const ALTURA_LINGADA: PadraoRibas = {
   rotulo: 'Altura da lingada',
   justificativa: 'Referência longa (gancho até o topo da carga), que consome mais altura de içamento.',
 }
+const ALTURA_CARGA: PadraoRibas = {
+  valor: 2,
+  unidade: 'm',
+  casas: 2,
+  rotulo: 'Altura da carga',
+  justificativa:
+    'Sem a altura o motor não calcula o cabo pendurado. 2,0 m é conservador para a verificação de altura de içamento; no somatório a diferença do cabo é de poucos kg.',
+}
 const MOITAO_TM130: PadraoRibas = {
   valor: 350,
   unidade: 'kg',
@@ -91,6 +101,7 @@ export function padroesDoGuindaste(guindasteId: string, jibAtivo: boolean): Reco
     'moitao.massaKg': MOITAO_TM130,
     'acessorios.massaLingadaKg': LINGADA,
     'acessorios.alturaLingadaM': ALTURA_LINGADA,
+    'carga.alturaM': ALTURA_CARGA,
   }
 }
 
@@ -107,6 +118,8 @@ export function lerCampo(p: ParametrosDoCenario, campo: CampoComPadrao): number 
       return p.acessorios.massaLingadaKg
     case 'acessorios.alturaLingadaM':
       return p.acessorios.alturaLingadaM
+    case 'carga.alturaM':
+      return p.carga.alturaM
   }
 }
 
@@ -115,7 +128,8 @@ function escreverCampo(p: ParametrosDoCenario, campo: CampoComPadrao, valor: num
   else if (campo === 'cabo.numeroDePernas') p.cabo.numeroDePernas = valor
   else if (campo === 'moitao.massaKg') p.moitao.massaKg = valor
   else if (campo === 'acessorios.massaLingadaKg') p.acessorios.massaLingadaKg = valor
-  else p.acessorios.alturaLingadaM = valor
+  else if (campo === 'acessorios.alturaLingadaM') p.acessorios.alturaLingadaM = valor
+  else p.carga.alturaM = valor
 }
 
 /** Preenche só os campos `null`; devolve parâmetros novos e quais vieram do padrão. */
