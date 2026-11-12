@@ -66,7 +66,7 @@ async function gerarEBaixar(modelo: ModeloRelatorio, imagens: (ImagensDoCenario 
 
 /** Relatório do cenário que está na tela (salvo ou não). */
 export async function emitirRelatorioDoCenarioAtual(): Promise<void> {
-  const { cenario } = useSimulacaoStore.getState()
+  const { cenario, origens } = useSimulacaoStore.getState()
   const aberto = useProjetosStore.getState().aberto
   const parametros = structuredClone(cenario)
   const nome = aberto?.cenario.nome ?? `${parametros.guindasteId} (cenário não salvo)`
@@ -75,6 +75,7 @@ export async function emitirRelatorioDoCenarioAtual(): Promise<void> {
     nome,
     salvo: aberto?.cenario,
     projeto: aberto?.projeto,
+    origens,
   })
   const imagens = await capturarCenarios([parametros])
   await gerarEBaixar(modelo, imagens, nome)

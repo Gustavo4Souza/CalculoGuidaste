@@ -148,3 +148,28 @@ describe('montarRelatorioProjeto — comparativo das operações', () => {
     expect(r.comparativo).toBeNull()
   })
 })
+
+describe('valores padrão assumidos (Épico 19)', () => {
+  it('lista os padrões usados e o cabeçalho não fala em orçamento', () => {
+    const r = montarRelatorioCenario({
+      parametros: parametros(),
+      nome: 'Frontal',
+      projeto,
+      agora: AGORA,
+      origens: { 'cabo.massaLinearKgM': 'padrao' },
+    })
+    expect(r.cenarios[0].padroesAssumidos.map((p) => p.rotulo)).toEqual(['Massa linear do cabo'])
+    expect(JSON.stringify(r.cabecalho)).not.toMatch(/rçamento/)
+  })
+
+  it('sem origens de padrão, a lista é vazia', () => {
+    const r = montarRelatorioCenario({ parametros: parametros(), nome: 'Frontal', agora: AGORA })
+    expect(r.cenarios[0].padroesAssumidos).toEqual([])
+  })
+
+  it('no relatório do projeto, cada operação leva as origens com que foi salva', () => {
+    const op = { ...salvo('Frontal', parametros()), origens: { 'acessorios.massaLingadaKg': 'padrao' as const } }
+    const r = montarRelatorioProjeto({ projeto, cenarios: [op], agora: AGORA })
+    expect(r.cenarios[0].padroesAssumidos.map((p) => p.rotulo)).toEqual(['Massa da lingada'])
+  })
+})

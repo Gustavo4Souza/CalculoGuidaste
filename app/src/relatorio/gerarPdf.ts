@@ -178,10 +178,13 @@ function imagens(ctx: Contexto, img: ImagensDoCenario | null) {
 }
 
 function capituloDoCenario(ctx: Contexto, c: ModeloCenario, img: ImagensDoCenario | null) {
-  titulo(ctx, `Cenário: ${c.nome}`, 13)
+  titulo(ctx, `Operação: ${c.nome}`, 13)
   paragrafo(ctx, `${c.guindaste.nome} (${c.guindaste.fabricante}) — dados de: ${c.guindaste.documentoFonte}`, { cor: CINZA_TEXTO, tamanho: 8 })
   caixaStatus(ctx, c)
   if (c.tarja) tarja(ctx, c.tarja)
+  if (c.padroesAssumidos.length > 0) {
+    tabela(ctx, { cabecalho: ['Valores padrão assumidos', ''], corpo: c.padroesAssumidos.map((p) => [p.rotulo, p.texto]), larguras: [55] })
+  }
   tabela(ctx, { corpo: c.resumo, larguras: [55], colunaDestaque: true })
   if (c.criterioGiroProvisorio) seloProvisorio(ctx)
   imagens(ctx, img)

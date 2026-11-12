@@ -14,6 +14,7 @@ import { rotuloRegiao } from '../engine/capacidadeDetalhada'
 import type { AvaliacaoDoCenario, ParametrosDoCenario, PosicaoSapata, StatusDoCenario } from '../types/cenario'
 import { POSICOES_SAPATA } from '../types/cenario'
 import { ehAproximado } from '../types/especificacao'
+import { listarPadroesAssumidos, type OrigensDosCampos } from '../config/padroesRibas'
 import type { CenarioSalvo, Projeto } from '../types/projeto'
 
 export interface LinhaParametro {
@@ -47,6 +48,8 @@ export interface ModeloCenario {
   capacidade: { valor: string; origem: string; pontosUsados: string[] }
   verificacoes: { descricao: string; aprovada: boolean; detalhe: string }[]
   motivosSemDado: string[]
+  /** Épico 19 — campos calculados com o padrão conservador da Ribas. */
+  padroesAssumidos: { rotulo: string; texto: string }[]
   avisos: string[]
   ambiente: [string, string][]
   notasDaFicha: string[]
@@ -182,7 +185,12 @@ function versoesDoCenarioSalvo(salvo: CenarioSalvo | undefined): string[] {
   return avisos
 }
 
-export function montarModeloCenario(parametros: ParametrosDoCenario, nome: string, salvo?: CenarioSalvo): ModeloCenario {
+export function montarModeloCenario(
+  parametros: ParametrosDoCenario,
+  nome: string,
+  salvo?: CenarioSalvo,
+  origens: OrigensDosCampos = salvo?.origens ?? {},
+): ModeloCenario {
   const ctx = CATALOGO[parametros.guindasteId]
   const esp = ctx.especificacao
   const a = avaliarCenario(parametros, ctx)
@@ -224,6 +232,7 @@ export function montarModeloCenario(parametros: ParametrosDoCenario, nome: strin
     },
     verificacoes: a.verificacoes.map((v) => ({ descricao: v.descricao, aprovada: v.aprovada, detalhe: v.detalhe })),
     motivosSemDado: a.motivosSemDado,
+    padroesAssumidos: listarPadroesAssumidos(parametros, origens),
     avisos,
     ambiente: [
       ['Vento máximo previsto', opcional(parametros.ambiente.ventoMaximoMS, (v) => `${numero(v, 1)} m/s`)],
@@ -254,9 +263,11 @@ export function montarRelatorioCenario(entrada: {
   nome: string
   salvo?: CenarioSalvo
   projeto?: Projeto
+  /** Origens da tela (padrões assumidos); sem elas, valem as da operação salva. */
+  origens?: OrigensDosCampos
   agora?: Date
 }): ModeloRelatorio {
-  const cenario = montarModeloCenario(entrada.parametros, entrada.nome, entrada.salvo)
+  const cenario = montarModeloCenario(entrada.parametros, entrada.nome, entrada.salvo, entrada.origens)
   return {
     tipo: 'cenario',
     titulo: `Plano de içamento — ${entrada.nome}`,
