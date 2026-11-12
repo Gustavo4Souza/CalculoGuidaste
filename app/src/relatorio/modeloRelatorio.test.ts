@@ -4,8 +4,8 @@ import { resolverAnguloParaRaio } from '../engine/geometriaLanca'
 import { montarDadosCenario } from '../persistencia/montarCenario'
 import { parametrosIniciais } from '../store/parametrosIniciais'
 import type { ParametrosDoCenario } from '../types/cenario'
-import type { CenarioSalvo, Orcamento, Projeto } from '../types/projeto'
-import { AVISO_VALIDACAO, montarRelatorioCenario, montarRelatorioOrcamento } from './modeloRelatorio'
+import type { CenarioSalvo, Projeto } from '../types/projeto'
+import { AVISO_VALIDACAO, montarRelatorioCenario, montarRelatorioProjeto } from './modeloRelatorio'
 
 const MD = CATALOGO['MD-300L']
 const AGORA = new Date(2026, 9, 6, 14, 30)
@@ -18,7 +18,6 @@ const projeto: Projeto = {
   criadoEm: '',
   atualizadoEm: '',
 }
-const orcamento: Orcamento = { id: 'o1', projetoId: 'p1', nome: 'Orçamento A', descricao: '', criadoEm: '', atualizadoEm: '' }
 
 /** MD-300L 17,70 m, raio 8 m, frontal (7.500 kg na tabela), 6.000 kg, cabo informado à mão (0 kg). */
 function parametros(alterar?: (p: ParametrosDoCenario) => void): ParametrosDoCenario {
@@ -33,18 +32,18 @@ function parametros(alterar?: (p: ParametrosDoCenario) => void): ParametrosDoCen
 }
 
 function salvo(nome: string, p: ParametrosDoCenario, extra: Partial<CenarioSalvo> = {}): CenarioSalvo {
-  return { ...montarDadosCenario('o1', nome, p), id: nome, criadoEm: '', atualizadoEm: '', ...extra }
+  return { ...montarDadosCenario('p1', nome, p, { raioNecessarioM: 8, origens: {} }), id: nome, criadoEm: '', atualizadoEm: '', ...extra }
 }
 
 describe('montarRelatorioCenario (Épico 16, RF26) — valores reais', () => {
   it('cabeçalho com projeto, data, versões e o aviso de validação pelo engenheiro', () => {
-    const r = montarRelatorioCenario({ parametros: parametros(), nome: 'Frontal', projeto, orcamento, agora: AGORA, salvo: salvo('Frontal', parametros()) })
+    const r = montarRelatorioCenario({ parametros: parametros(), nome: 'Frontal', projeto, agora: AGORA, salvo: salvo('Frontal', parametros()) })
     expect(r.cabecalho).toEqual({
       cliente: 'Indústria Alfa',
       obra: 'Troca do transformador',
       local: 'Caxias do Sul/RS',
       responsavel: 'Eng. Fulano',
-      orcamento: 'Orçamento A',
+      operacao: 'Frontal',
       geradoEm: '06/10/2026 14:30',
       versaoTabelas: VERSAO_TABELAS,
       versaoCriterioGiro: expect.any(String),
@@ -61,7 +60,7 @@ describe('montarRelatorioCenario (Épico 16, RF26) — valores reais', () => {
     expect(c.somatorio.total).toBe('6.000 kg')
     expect(c.somatorio.itens[0]).toEqual(['Carga içada', '6.000 kg'])
     expect(c.resumo).toContainEqual(['Utilização', '80,0%'])
-    expect(c.avisos).toContain('Cenário não salvo em um orçamento no momento da emissão.')
+    expect(c.avisos).toContain('Operação não salva em um projeto no momento da emissão.')
   })
 
   it('interpolado: diz entre quais pontos reais (17,70 m: 7 m = 10.800 kg e 8 m = 7.500 kg → 9.975 kg a 7,25 m)', () => {
@@ -132,12 +131,12 @@ describe('montarRelatorioCenario (Épico 16, RF26) — valores reais', () => {
   })
 })
 
-describe('montarRelatorioOrcamento — comparativo dos cenários', () => {
+describe('montarRelatorioProjeto — comparativo das operações', () => {
   it('compara frontal × lateral recalculando com as tabelas atuais (7.500 × 10.500 kg)', () => {
     const frontal = salvo('Frontal', parametros())
     const lateral = salvo('Lateral', parametros((p) => (p.giroGraus = 90)))
-    const r = montarRelatorioOrcamento({ projeto, orcamento, cenarios: [frontal, lateral], agora: AGORA })
-    expect(r.tipo).toBe('orcamento')
+    const r = montarRelatorioProjeto({ projeto, cenarios: [frontal, lateral], agora: AGORA })
+    expect(r.tipo).toBe('projeto')
     expect(r.cenarios).toHaveLength(2)
     expect(r.comparativo?.colunas).toEqual(['Frontal', 'Lateral'])
     expect(r.comparativo?.linhas.find((l) => l.rotulo === 'Capacidade da tabela')?.valores).toEqual(['7.500 kg', '10.500 kg'])
@@ -145,7 +144,7 @@ describe('montarRelatorioOrcamento — comparativo dos cenários', () => {
   })
 
   it('com um único cenário não há comparativo', () => {
-    const r = montarRelatorioOrcamento({ projeto, orcamento, cenarios: [salvo('Só', parametros())], agora: AGORA })
+    const r = montarRelatorioProjeto({ projeto, cenarios: [salvo('Só', parametros())], agora: AGORA })
     expect(r.comparativo).toBeNull()
   })
 })

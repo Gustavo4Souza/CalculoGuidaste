@@ -2,7 +2,7 @@
  * Emissão do relatório PDF (Épico 16, RF26): monta o modelo, captura as
  * vistas de cada cenário na cena 3D, gera o PDF e baixa o arquivo.
  *
- * Para capturar um cenário de orçamento, ele é carregado TEMPORARIAMENTE na
+ * Para capturar uma operação do projeto, ele é carregado TEMPORARIAMENTE na
  * simulação (com o mapa da área de operação ligado); ao final, o cenário e a
  * preferência de mapa que estavam na tela são restaurados exatamente.
  */
@@ -13,7 +13,7 @@ import { useSimulacaoStore } from '../store/useSimulacaoStore'
 import type { ParametrosDoCenario } from '../types/cenario'
 import { capturarVista, esperarCenaAtualizar } from './capturas'
 import type { ImagensDoCenario } from './gerarPdf'
-import { montarRelatorioCenario, montarRelatorioOrcamento, type ModeloRelatorio } from './modeloRelatorio'
+import { montarRelatorioCenario, montarRelatorioProjeto, type ModeloRelatorio } from './modeloRelatorio'
 
 /** Nome de arquivo seguro: relatorio-<nome>-<aaaa-mm-dd>.pdf */
 export function nomeDoArquivoPdf(nome: string, agora = new Date()): string {
@@ -75,21 +75,18 @@ export async function emitirRelatorioDoCenarioAtual(): Promise<void> {
     nome,
     salvo: aberto?.cenario,
     projeto: aberto?.projeto,
-    orcamento: aberto?.orcamento,
   })
   const imagens = await capturarCenarios([parametros])
   await gerarEBaixar(modelo, imagens, nome)
 }
 
-/** Relatório de um orçamento inteiro: capa, comparativo e um capítulo por cenário. */
-export async function emitirRelatorioDoOrcamento(orcamentoId: string): Promise<void> {
-  const orcamento = await repositorio.obterOrcamento(orcamentoId)
-  if (!orcamento) throw new Error('Orçamento não encontrado.')
-  const projeto = await repositorio.obterProjeto(orcamento.projetoId)
-  if (!projeto) throw new Error('Projeto do orçamento não encontrado.')
-  const cenarios = await repositorio.listarCenarios(orcamentoId)
-  if (cenarios.length === 0) throw new Error('O orçamento não tem cenários salvos.')
-  const modelo = montarRelatorioOrcamento({ projeto, orcamento, cenarios })
+/** Relatório de um projeto inteiro: capa, comparativo e um capítulo por operação. */
+export async function emitirRelatorioDoProjeto(projetoId: string): Promise<void> {
+  const projeto = await repositorio.obterProjeto(projetoId)
+  if (!projeto) throw new Error('Projeto não encontrado.')
+  const cenarios = await repositorio.listarCenarios(projetoId)
+  if (cenarios.length === 0) throw new Error('O projeto não tem operações salvas.')
+  const modelo = montarRelatorioProjeto({ projeto, cenarios })
   const imagens = await capturarCenarios(cenarios.map((c) => c.parametros))
-  await gerarEBaixar(modelo, imagens, `${projeto.cliente}-${orcamento.nome}`)
+  await gerarEBaixar(modelo, imagens, `${projeto.cliente}-${projeto.obra}`)
 }

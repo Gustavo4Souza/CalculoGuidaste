@@ -14,7 +14,7 @@ import { rotuloRegiao } from '../engine/capacidadeDetalhada'
 import type { AvaliacaoDoCenario, ParametrosDoCenario, PosicaoSapata, StatusDoCenario } from '../types/cenario'
 import { POSICOES_SAPATA } from '../types/cenario'
 import { ehAproximado } from '../types/especificacao'
-import type { CenarioSalvo, Orcamento, Projeto } from '../types/projeto'
+import type { CenarioSalvo, Projeto } from '../types/projeto'
 
 export interface LinhaParametro {
   grupo: string
@@ -29,7 +29,7 @@ export interface Cabecalho {
   obra: string
   local: string
   responsavel: string
-  orcamento: string
+  operacao: string
   geradoEm: string
   versaoTabelas: string
   versaoCriterioGiro: string
@@ -54,10 +54,10 @@ export interface ModeloCenario {
 }
 
 export interface ModeloRelatorio {
-  tipo: 'cenario' | 'orcamento'
+  tipo: 'cenario' | 'projeto'
   titulo: string
   cabecalho: Cabecalho
-  /** Só no relatório de orçamento (2+ cenários): linhas × cenários. */
+  /** Só no relatório do projeto (2+ cenários): linhas × cenários. */
   comparativo: { colunas: string[]; linhas: { rotulo: string; valores: string[] }[] } | null
   cenarios: ModeloCenario[]
   /** Algum cenário usa o critério de giro provisório → selo na capa. */
@@ -196,7 +196,7 @@ export function montarModeloCenario(parametros: ParametrosDoCenario, nome: strin
     )
   }
   if (ctx.criterioDeGiro.aviso) avisos.push(ctx.criterioDeGiro.aviso)
-  if (!salvo) avisos.push('Cenário não salvo em um orçamento no momento da emissão.')
+  if (!salvo) avisos.push('Operação não salva em um projeto no momento da emissão.')
 
   return {
     nome,
@@ -235,13 +235,13 @@ export function montarModeloCenario(parametros: ParametrosDoCenario, nome: strin
   }
 }
 
-function cabecalho(agora: Date, projeto?: Projeto, orcamento?: Orcamento): Cabecalho {
+function cabecalho(agora: Date, projeto?: Projeto, operacao?: string): Cabecalho {
   return {
     cliente: projeto?.cliente || '—',
     obra: projeto?.obra || '—',
     local: projeto?.local || '—',
     responsavel: projeto?.responsavel || '—',
-    orcamento: orcamento?.nome || '—',
+    operacao: operacao || '—',
     geradoEm: dataHora(agora),
     versaoTabelas: VERSAO_TABELAS,
     versaoCriterioGiro: VERSAO_CRITERIO_GIRO,
@@ -254,14 +254,13 @@ export function montarRelatorioCenario(entrada: {
   nome: string
   salvo?: CenarioSalvo
   projeto?: Projeto
-  orcamento?: Orcamento
   agora?: Date
 }): ModeloRelatorio {
   const cenario = montarModeloCenario(entrada.parametros, entrada.nome, entrada.salvo)
   return {
     tipo: 'cenario',
     titulo: `Plano de içamento — ${entrada.nome}`,
-    cabecalho: cabecalho(entrada.agora ?? new Date(), entrada.projeto, entrada.orcamento),
+    cabecalho: cabecalho(entrada.agora ?? new Date(), entrada.projeto, entrada.salvo ? entrada.nome : undefined),
     comparativo: null,
     cenarios: [cenario],
     criterioGiroProvisorio: cenario.criterioGiroProvisorio,
@@ -269,10 +268,9 @@ export function montarRelatorioCenario(entrada: {
   }
 }
 
-/** Relatório de um ORÇAMENTO inteiro: capa, comparativo dos cenários e um capítulo por cenário. */
-export function montarRelatorioOrcamento(entrada: {
+/** Relatório de um PROJETO inteiro: capa, comparativo dos cenários e um capítulo por cenário. */
+export function montarRelatorioProjeto(entrada: {
   projeto: Projeto
-  orcamento: Orcamento
   cenarios: CenarioSalvo[]
   agora?: Date
 }): ModeloRelatorio {
@@ -285,9 +283,9 @@ export function montarRelatorioOrcamento(entrada: {
   const parametro = (mc: ModeloCenario, rotulo: string) => mc.parametros.find((p) => p.rotulo === rotulo)?.valor ?? '—'
 
   return {
-    tipo: 'orcamento',
-    titulo: `Orçamento — ${entrada.orcamento.nome}`,
-    cabecalho: cabecalho(entrada.agora ?? new Date(), entrada.projeto, entrada.orcamento),
+    tipo: 'projeto',
+    titulo: `Projeto — ${entrada.projeto.cliente} · ${entrada.projeto.obra}`,
+    cabecalho: cabecalho(entrada.agora ?? new Date(), entrada.projeto, `${entrada.cenarios.length} operações`),
     comparativo:
       modelos.length >= 2
         ? {

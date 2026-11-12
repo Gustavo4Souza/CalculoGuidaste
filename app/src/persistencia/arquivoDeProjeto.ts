@@ -8,7 +8,7 @@ import type { ArquivoDeProjeto } from '../types/projeto'
 
 export const FORMATO_ARQUIVO = 'guindastes-ribas/projeto' as const
 /** Versão do schema dos dados salvos. Mudou o formato? Suba aqui e escreva a migração em `migrarArquivo`. */
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 export class ErroDeImportacao extends Error {
   constructor(mensagem: string) {
@@ -68,10 +68,8 @@ const CAMPOS_OPCIONAIS_DO_CENARIO = [
   'acessorios.alturaLingadaM',
 ]
 
-/** Migra arquivos de versões anteriores. v1 → v2 só permitiu null na massa da lingada e nas medidas da carga: nada a converter. */
-function migrarArquivo(arquivo: Objeto): Objeto {
-  return arquivo
-}
+/** Versão 3 (Épico 19) tirou o nível orçamento; arquivos anteriores são recusados (decisão do Gustavo: sem migração). */
+export const MENSAGEM_VERSAO_ANTIGA = 'Arquivo de uma versão anterior (com orçamentos) não é mais aceito.'
 
 /**
  * Valida um arquivo de projeto recebido. Devolve o arquivo tipado, ou lança
@@ -85,26 +83,20 @@ export function validarArquivoDeProjeto(bruto: unknown, guindastesConhecidos: re
     bruto.schemaVersion <= SCHEMA_VERSION,
     `O arquivo foi gerado por uma versão mais nova do simulador (formato ${bruto.schemaVersion}; esta versão lê até ${SCHEMA_VERSION}).`,
   )
-  const arquivo = migrarArquivo(bruto)
+  exigir(bruto.schemaVersion >= SCHEMA_VERSION, MENSAGEM_VERSAO_ANTIGA)
+  const arquivo = bruto
 
   const projeto = arquivo.projeto
   exigir(ehObjeto(projeto), 'O arquivo não traz os dados do projeto.')
   for (const c of ['id', 'cliente', 'obra', 'local', 'responsavel']) texto(projeto, c, 'Projeto')
 
-  exigir(Array.isArray(arquivo.orcamentos), 'O arquivo não traz a lista de orçamentos.')
-  const idsOrcamento = new Set<string>()
-  for (const o of arquivo.orcamentos) {
-    exigir(ehObjeto(o), 'Orçamento inválido no arquivo.')
-    for (const c of ['id', 'projetoId', 'nome']) texto(o, c, 'Orçamento')
-    exigir(o.projetoId === projeto.id, `Orçamento "${o.nome}" não pertence ao projeto do arquivo.`)
-    idsOrcamento.add(o.id as string)
-  }
-
   exigir(Array.isArray(arquivo.cenarios), 'O arquivo não traz a lista de cenários.')
   for (const c of arquivo.cenarios) {
     exigir(ehObjeto(c), 'Cenário inválido no arquivo.')
-    for (const campo of ['id', 'orcamentoId', 'nome', 'versaoTabelas', 'versaoCriterioGiro']) texto(c, campo, 'Cenário')
-    exigir(idsOrcamento.has(c.orcamentoId as string), `Cenário "${c.nome}" aponta para um orçamento que não está no arquivo.`)
+    for (const campo of ['id', 'projetoId', 'nome', 'versaoTabelas', 'versaoCriterioGiro', 'versaoPadroes']) texto(c, campo, 'Operação')
+    exigir(c.projetoId === projeto.id, `Operação "${c.nome}" não pertence ao projeto do arquivo.`)
+    exigir(ehObjeto(c.origens), `Operação "${c.nome}" não traz as origens dos valores.`)
+    exigir(c.raioNecessarioM === null || typeof c.raioNecessarioM === 'number', `Operação "${c.nome}": raio necessário inválido.`)
     exigir(ehObjeto(c.parametros), `Cenário "${c.nome}" não traz os parâmetros.`)
     exigir(ehObjeto(c.resultado), `Cenário "${c.nome}" não traz o resultado salvo.`)
     const guindasteId = (c.parametros as Objeto).guindasteId

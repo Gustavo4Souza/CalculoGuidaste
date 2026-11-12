@@ -13,23 +13,18 @@ import { aplicarPadroes, type OrigensDosCampos } from '../config/padroesRibas'
 import { CATALOGO } from '../data/catalogo'
 import type { ContextoDoGuindaste } from '../engine/avaliarCenario'
 import type { ParametrosDoCenario } from '../types/cenario'
-import type { Orcamento, Projeto } from '../types/projeto'
+import type { Projeto } from '../types/projeto'
 import { situacaoDasEtapas, type Etapa } from './etapas'
 import { parametrosIniciais } from './parametrosIniciais'
 import { lerRascunho, salvarRascunho } from './rascunho'
 import { useInterfaceStore } from './useInterfaceStore'
-import { useProjetosStore } from './useProjetosStore'
+import { registrarLeitorDoRaio, useProjetosStore } from './useProjetosStore'
 import { useSimulacaoStore } from './useSimulacaoStore'
-
-export interface OrcamentoAtivo {
-  projeto: Projeto
-  orcamento: Orcamento
-}
 
 interface FluxoState {
   etapa: Etapa
   livre: boolean
-  orcamentoAtivo: OrcamentoAtivo | null
+  projetoAtivo: Projeto | null
   raioNecessarioM: number | null
   configuracaoEscolhida: boolean
 
@@ -38,7 +33,7 @@ interface FluxoState {
   /** Volta ao Início, sem projeto, sem configuração (o cenário recomeça). */
   reiniciar: () => void
   iniciarSimulacaoLivre: () => void
-  definirOrcamentoAtivo: (ativo: OrcamentoAtivo) => void
+  definirProjetoAtivo: (projeto: Projeto) => void
   definirRaioNecessario: (raioM: number | null) => void
   /** Etapa ③: carrega a configuração sugerida na simulação e segue para ela. */
   escolherConfiguracao: (parametros: ParametrosDoCenario) => void
@@ -52,7 +47,7 @@ export function situacaoAtual() {
   return situacaoDasEtapas(
     {
       livre: f.livre,
-      temOrcamentoAtivo: f.orcamentoAtivo !== null,
+      temOrcamentoAtivo: f.projetoAtivo !== null,
       raioNecessarioM: f.raioNecessarioM,
       configuracaoEscolhida: f.configuracaoEscolhida,
       cenarioSalvo: useProjetosStore.getState().aberto !== null,
@@ -91,7 +86,7 @@ export function baseDoPedido(
 export const useFluxoStore = create<FluxoState>((set, get) => ({
   etapa: 'inicio',
   livre: false,
-  orcamentoAtivo: null,
+  projetoAtivo: null,
   raioNecessarioM: null,
   configuracaoEscolhida: false,
 
@@ -105,10 +100,10 @@ export const useFluxoStore = create<FluxoState>((set, get) => ({
     useInterfaceStore.getState().confirmarEdicao()
     useProjetosStore.getState().desvincular()
     useSimulacaoStore.getState().selecionarGuindaste(useSimulacaoStore.getState().cenario.guindasteId)
-    set({ etapa: 'inicio', livre: false, orcamentoAtivo: null, raioNecessarioM: null, configuracaoEscolhida: false })
+    set({ etapa: 'inicio', livre: false, projetoAtivo: null, raioNecessarioM: null, configuracaoEscolhida: false })
   },
   iniciarSimulacaoLivre: () => set({ livre: true, etapa: 'simulacao' }),
-  definirOrcamentoAtivo: (orcamentoAtivo) => set({ orcamentoAtivo }),
+  definirProjetoAtivo: (projetoAtivo) => set({ projetoAtivo }),
   definirRaioNecessario: (raioNecessarioM) => set({ raioNecessarioM }),
   escolherConfiguracao: (parametros) => {
     useProjetosStore.getState().desvincular()
@@ -130,11 +125,13 @@ useProjetosStore.subscribe((s, anterior) => {
   const fluxo = useFluxoStore.getState()
   const vindoDoInicio = ['inicio', 'projeto', 'carga', 'guindaste'].includes(fluxo.etapa)
   useFluxoStore.setState({
-    orcamentoAtivo: { projeto: s.aberto.projeto, orcamento: s.aberto.orcamento },
+    projetoAtivo: s.aberto.projeto,
     configuracaoEscolhida: true,
     ...(vindoDoInicio ? { etapa: 'simulacao' as Etapa } : {}),
   })
 })
+
+registrarLeitorDoRaio(() => useFluxoStore.getState().raioNecessarioM)
 
 /** Guindastes da frota com tabela da lança principal, para a sugestão de configurações. */
 export function frotaParaSugestao(): ContextoDoGuindaste[] {
@@ -147,14 +144,14 @@ export function frotaParaSugestao(): ContextoDoGuindaste[] {
 if (typeof sessionStorage !== 'undefined') {
   const rascunho = lerRascunho(sessionStorage)
   if (rascunho) {
-    const { cenario, ...fluxo } = rascunho
-    useSimulacaoStore.getState().carregarCenario(cenario)
+    const { cenario, origens, ...fluxo } = rascunho
+    useSimulacaoStore.getState().carregarCenario(cenario, origens)
     useFluxoStore.setState(fluxo)
   }
   const guardar = () => {
-    const { etapa, livre, orcamentoAtivo, raioNecessarioM, configuracaoEscolhida } = useFluxoStore.getState()
+    const { etapa, livre, projetoAtivo, raioNecessarioM, configuracaoEscolhida } = useFluxoStore.getState()
     salvarRascunho(
-      { etapa, livre, orcamentoAtivo, raioNecessarioM, configuracaoEscolhida, cenario: useSimulacaoStore.getState().cenario },
+      { etapa, livre, projetoAtivo, raioNecessarioM, configuracaoEscolhida, cenario: useSimulacaoStore.getState().cenario, origens: useSimulacaoStore.getState().origens },
       sessionStorage,
     )
   }

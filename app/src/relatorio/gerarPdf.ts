@@ -302,7 +302,7 @@ export async function gerarPdf(modelo: ModeloRelatorio, imagensPorCenario: (Imag
       ['Obra', h.obra],
       ['Local', h.local],
       ['Responsável técnico', h.responsavel],
-      ['Orçamento', h.orcamento],
+      ['Operação', h.operacao],
       ['Emitido em', h.geradoEm],
       ['Versão das tabelas', h.versaoTabelas],
       ['Critério de giro', `${h.versaoCriterioGiro}${modelo.criterioGiroProvisorio ? ' (PROVISÓRIO)' : ''}`],
@@ -310,8 +310,8 @@ export async function gerarPdf(modelo: ModeloRelatorio, imagensPorCenario: (Imag
     larguras: [45],
     colunaDestaque: true,
   })
-  // No relatório de UM cenário o selo já aparece no capítulo, logo abaixo; na capa ele só entra no de orçamento.
-  if (modelo.criterioGiroProvisorio && modelo.tipo === 'orcamento') seloProvisorio(ctx)
+  // No relatório de UM cenário o selo já aparece no capítulo, logo abaixo; na capa ele só entra no do projeto.
+  if (modelo.criterioGiroProvisorio && modelo.tipo === 'projeto') seloProvisorio(ctx)
 
   if (modelo.comparativo) {
     titulo(ctx, 'Comparativo dos cenários', 12)
@@ -323,7 +323,7 @@ export async function gerarPdf(modelo: ModeloRelatorio, imagensPorCenario: (Imag
   }
 
   modelo.cenarios.forEach((c, i) => {
-    if (modelo.tipo === 'orcamento' || i > 0) {
+    if (modelo.tipo === 'projeto' || i > 0) {
       doc.addPage()
       ctx.y = TOPO_CONTEUDO
     }

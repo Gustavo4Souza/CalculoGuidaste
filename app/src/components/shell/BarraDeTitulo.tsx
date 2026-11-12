@@ -80,7 +80,7 @@ function MenuArquivo({ comandos }: { comandos: Comando[] }) {
 /**
  * Barra de título (Épico 17, RF23) no padrão do SolidWorks: marca, menu
  * Arquivo, barra de acesso rápido, o documento aberto no centro (projeto ›
- * orçamento › cenário, com ● quando há alterações não salvas) e a unidade
+ * operação, com ● quando há alterações não salvas) e a unidade
  * de exibição da massa (RF14) à direita.
  */
 export function BarraDeTitulo() {
@@ -143,7 +143,7 @@ export function BarraDeTitulo() {
         {aberto ? (
           <>
             <span className="barra-titulo__caminho">
-              {aberto.projeto.cliente} › {aberto.orcamento.nome} ›{' '}
+              {aberto.projeto.cliente} › {aberto.projeto.obra} ›{' '}
             </span>
             <strong>{aberto.cenario.nome}</strong>
           </>

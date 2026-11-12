@@ -1,11 +1,12 @@
 /**
  * Rascunho da sessão: guarda o fluxo e o cenário em edição para que recarregar a
  * página não perca o trabalho. Vive no sessionStorage (só esta aba): não substitui
- * salvar o cenário no orçamento. Qualquer dado estranho é ignorado.
+ * salvar a operação no projeto. Qualquer dado estranho é ignorado.
  */
 import { CATALOGO } from '../data/catalogo'
 import type { ParametrosDoCenario } from '../types/cenario'
-import type { Orcamento, Projeto } from '../types/projeto'
+import type { OrigensDosCampos } from '../config/padroesRibas'
+import type { Projeto } from '../types/projeto'
 import { ORDEM_ETAPAS, type Etapa } from './etapas'
 
 const CHAVE = 'guindastes-ribas/rascunho'
@@ -13,10 +14,11 @@ const CHAVE = 'guindastes-ribas/rascunho'
 export interface Rascunho {
   etapa: Etapa
   livre: boolean
-  orcamentoAtivo: { projeto: Projeto; orcamento: Orcamento } | null
+  projetoAtivo: Projeto | null
   raioNecessarioM: number | null
   configuracaoEscolhida: boolean
   cenario: ParametrosDoCenario
+  origens: OrigensDosCampos
 }
 
 type Leitura = Pick<Storage, 'getItem'>
@@ -34,9 +36,11 @@ export function lerRascunho(armazenamento: Leitura): Rascunho | null {
   try {
     const bruto = armazenamento.getItem(CHAVE)
     if (!bruto) return null
-    const r = JSON.parse(bruto) as Rascunho
+    const r = JSON.parse(bruto) as Rascunho & { orcamentoAtivo?: unknown }
+    // Rascunho da versão com orçamentos (antes do Épico 19): descartado.
+    if ('orcamentoAtivo' in r || !('projetoAtivo' in r)) return null
     if (!ORDEM_ETAPAS.includes(r.etapa) || !CATALOGO[r.cenario?.guindasteId]) return null
-    return r
+    return { ...r, origens: r.origens ?? {} }
   } catch {
     return null
   }

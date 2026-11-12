@@ -10,9 +10,7 @@ import type {
   ArquivoDeProjeto,
   CenarioSalvo,
   DadosCenario,
-  DadosOrcamento,
   DadosProjeto,
-  Orcamento,
   Projeto,
 } from '../types/projeto'
 import { FORMATO_ARQUIVO, SCHEMA_VERSION, validarArquivoDeProjeto } from './arquivoDeProjeto'
@@ -20,13 +18,14 @@ import type { RepositorioProjetos } from './RepositorioProjetos'
 
 interface EsquemaBanco extends DBSchema {
   projetos: { key: string; value: Projeto }
-  orcamentos: { key: string; value: Orcamento; indexes: { porProjeto: string } }
-  cenarios: { key: string; value: CenarioSalvo; indexes: { porOrcamento: string } }
+  cenarios: { key: string; value: CenarioSalvo; indexes: { porProjeto: string } }
+  /** `limpeza`: true enquanto o aviso de banco antigo apagado não foi mostrado. */
+  meta: { key: string; value: boolean }
 }
 
 export const NOME_BANCO = 'guindastes-ribas'
 /** Versão do banco IndexedDB (estrutura das "tabelas"), independente do schemaVersion dos dados. */
-const VERSAO_BANCO = 1
+const VERSAO_BANCO = 2
 
 function agora(): string {
   return new Date().toISOString()
@@ -52,10 +51,16 @@ export class RepositorioIndexedDB implements RepositorioProjetos {
   constructor(guindastesConhecidos: readonly string[], nomeBanco = NOME_BANCO) {
     this.guindastesConhecidos = guindastesConhecidos
     this.banco = openDB<EsquemaBanco>(nomeBanco, VERSAO_BANCO, {
-      upgrade(db) {
+      upgrade(db, versaoAntiga, _nova, tx) {
+        // Épico 19: o nível orçamento saiu e os dados antigos são APAGADOS (decisão do Gustavo, sem migração).
+        const bruto = db as unknown as IDBPDatabase
+        for (const nome of ['projetos', 'orcamentos', 'cenarios']) {
+          if (bruto.objectStoreNames.contains(nome)) bruto.deleteObjectStore(nome)
+        }
         db.createObjectStore('projetos', { keyPath: 'id' })
-        db.createObjectStore('orcamentos', { keyPath: 'id' }).createIndex('porProjeto', 'projetoId')
-        db.createObjectStore('cenarios', { keyPath: 'id' }).createIndex('porOrcamento', 'orcamentoId')
+        db.createObjectStore('cenarios', { keyPath: 'id' }).createIndex('porProjeto', 'projetoId')
+        db.createObjectStore('meta')
+        if (versaoAntiga >= 1) void tx.objectStore('meta').put(true, 'limpeza')
       },
     }).catch((e: unknown) => {
       // Ex.: janela anônima com armazenamento bloqueado, ou cota esgotada.
@@ -101,61 +106,17 @@ export class RepositorioIndexedDB implements RepositorioProjetos {
 
   async excluirProjeto(id: string): Promise<void> {
     const db = await this.banco
-    const tx = db.transaction(['projetos', 'orcamentos', 'cenarios'], 'readwrite')
-    const orcamentos = await tx.objectStore('orcamentos').index('porProjeto').getAllKeys(id)
-    for (const orcamentoId of orcamentos) {
-      const cenarios = await tx.objectStore('cenarios').index('porOrcamento').getAllKeys(orcamentoId)
-      for (const cenarioId of cenarios) await tx.objectStore('cenarios').delete(cenarioId)
-      await tx.objectStore('orcamentos').delete(orcamentoId)
-    }
-    await tx.objectStore('projetos').delete(id)
-    await tx.done
-  }
-
-  // ----------------------------------------------------------- orçamentos
-
-  async listarOrcamentos(projetoId: string): Promise<Orcamento[]> {
-    const lista = await (await this.banco).getAllFromIndex('orcamentos', 'porProjeto', projetoId)
-    return lista.sort(maisRecentePrimeiro)
-  }
-
-  async obterOrcamento(id: string): Promise<Orcamento | null> {
-    return (await (await this.banco).get('orcamentos', id)) ?? null
-  }
-
-  async criarOrcamento(dados: DadosOrcamento): Promise<Orcamento> {
-    const db = await this.banco
-    if (!(await db.get('projetos', dados.projetoId))) throw new Error('Projeto não encontrado.')
-    const quando = agora()
-    const orcamento: Orcamento = { ...dados, id: novoId(), criadoEm: quando, atualizadoEm: quando }
-    await db.add('orcamentos', orcamento)
-    await this.tocarProjeto(dados.projetoId)
-    return structuredClone(orcamento)
-  }
-
-  async atualizarOrcamento(id: string, dados: Omit<DadosOrcamento, 'projetoId'>): Promise<Orcamento> {
-    const db = await this.banco
-    const atual = await db.get('orcamentos', id)
-    if (!atual) throw new Error('Orçamento não encontrado.')
-    const orcamento: Orcamento = { ...atual, ...dados, atualizadoEm: agora() }
-    await db.put('orcamentos', orcamento)
-    await this.tocarProjeto(orcamento.projetoId)
-    return structuredClone(orcamento)
-  }
-
-  async excluirOrcamento(id: string): Promise<void> {
-    const db = await this.banco
-    const tx = db.transaction(['orcamentos', 'cenarios'], 'readwrite')
-    const cenarios = await tx.objectStore('cenarios').index('porOrcamento').getAllKeys(id)
+    const tx = db.transaction(['projetos', 'cenarios'], 'readwrite')
+    const cenarios = await tx.objectStore('cenarios').index('porProjeto').getAllKeys(id)
     for (const cenarioId of cenarios) await tx.objectStore('cenarios').delete(cenarioId)
-    await tx.objectStore('orcamentos').delete(id)
+    await tx.objectStore('projetos').delete(id)
     await tx.done
   }
 
   // ------------------------------------------------------------- cenários
 
-  async listarCenarios(orcamentoId: string): Promise<CenarioSalvo[]> {
-    const lista = await (await this.banco).getAllFromIndex('cenarios', 'porOrcamento', orcamentoId)
+  async listarCenarios(projetoId: string): Promise<CenarioSalvo[]> {
+    const lista = await (await this.banco).getAllFromIndex('cenarios', 'porProjeto', projetoId)
     return lista.sort((a, b) => a.criadoEm.localeCompare(b.criadoEm))
   }
 
@@ -165,12 +126,11 @@ export class RepositorioIndexedDB implements RepositorioProjetos {
 
   async criarCenario(dados: DadosCenario): Promise<CenarioSalvo> {
     const db = await this.banco
-    const orcamento = await db.get('orcamentos', dados.orcamentoId)
-    if (!orcamento) throw new Error('Orçamento não encontrado.')
+    if (!(await db.get('projetos', dados.projetoId))) throw new Error('Projeto não encontrado.')
     const quando = agora()
     const cenario: CenarioSalvo = { ...structuredClone(dados), id: novoId(), criadoEm: quando, atualizadoEm: quando }
     await db.add('cenarios', cenario)
-    await this.tocarOrcamento(orcamento)
+    await this.tocarProjeto(dados.projetoId)
     return structuredClone(cenario)
   }
 
@@ -180,8 +140,7 @@ export class RepositorioIndexedDB implements RepositorioProjetos {
     if (!atual) throw new Error('Cenário não encontrado.')
     const cenario: CenarioSalvo = { ...atual, ...structuredClone(dados), id, atualizadoEm: agora() }
     await db.put('cenarios', cenario)
-    const orcamento = await db.get('orcamentos', cenario.orcamentoId)
-    if (orcamento) await this.tocarOrcamento(orcamento)
+    await this.tocarProjeto(cenario.projetoId)
     return structuredClone(cenario)
   }
 
@@ -201,14 +160,12 @@ export class RepositorioIndexedDB implements RepositorioProjetos {
   async exportarProjeto(id: string): Promise<ArquivoDeProjeto> {
     const projeto = await this.obterProjeto(id)
     if (!projeto) throw new Error('Projeto não encontrado.')
-    const orcamentos = await this.listarOrcamentos(id)
-    const cenarios = (await Promise.all(orcamentos.map((o) => this.listarCenarios(o.id)))).flat()
+    const cenarios = await this.listarCenarios(id)
     return {
       formato: FORMATO_ARQUIVO,
       schemaVersion: SCHEMA_VERSION,
       exportadoEm: agora(),
       projeto,
-      orcamentos,
       cenarios,
     }
   }
@@ -217,17 +174,12 @@ export class RepositorioIndexedDB implements RepositorioProjetos {
     const arquivo = validarArquivoDeProjeto(bruto, this.guindastesConhecidos)
     const db = await this.banco
     const quando = agora()
-    // Sempre como cópia: IDs novos, mapeando os vínculos orçamento → cenário.
+    // Sempre como cópia: IDs novos, operações religadas ao projeto novo.
     const projeto: Projeto = { ...arquivo.projeto, id: novoId(), atualizadoEm: quando }
-    const novoIdOrcamento = new Map(arquivo.orcamentos.map((o) => [o.id, novoId()]))
-
-    const tx = db.transaction(['projetos', 'orcamentos', 'cenarios'], 'readwrite')
+    const tx = db.transaction(['projetos', 'cenarios'], 'readwrite')
     await tx.objectStore('projetos').add(projeto)
-    for (const o of arquivo.orcamentos) {
-      await tx.objectStore('orcamentos').add({ ...o, id: novoIdOrcamento.get(o.id)!, projetoId: projeto.id })
-    }
     for (const c of arquivo.cenarios) {
-      await tx.objectStore('cenarios').add({ ...c, id: novoId(), orcamentoId: novoIdOrcamento.get(c.orcamentoId)! })
+      await tx.objectStore('cenarios').add({ ...c, id: novoId(), projetoId: projeto.id })
     }
     await tx.done
     return structuredClone(projeto)
@@ -242,9 +194,10 @@ export class RepositorioIndexedDB implements RepositorioProjetos {
     if (projeto) await db.put('projetos', { ...projeto, atualizadoEm: agora() })
   }
 
-  private async tocarOrcamento(orcamento: Orcamento): Promise<void> {
+  async consumirAvisoDeLimpeza(): Promise<boolean> {
     const db = await this.banco
-    await db.put('orcamentos', { ...orcamento, atualizadoEm: agora() })
-    await this.tocarProjeto(orcamento.projetoId)
+    if (!(await db.get('meta', 'limpeza'))) return false
+    await db.delete('meta', 'limpeza')
+    return true
   }
 }

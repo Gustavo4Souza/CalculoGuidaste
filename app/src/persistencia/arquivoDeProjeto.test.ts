@@ -9,14 +9,16 @@ function arquivoCom(massaLingadaKg: unknown, schemaVersion = SCHEMA_VERSION) {
     formato: FORMATO_ARQUIVO,
     schemaVersion,
     projeto: { id: 'p', cliente: 'c', obra: 'o', local: '', responsavel: '' },
-    orcamentos: [{ id: 'o', projetoId: 'p', nome: 'Orçamento' }],
     cenarios: [
       {
         id: 'c',
-        orcamentoId: 'o',
-        nome: 'Cenário',
+        projetoId: 'p',
+        nome: 'Operação',
         versaoTabelas: 't',
         versaoCriterioGiro: 'g',
+        versaoPadroes: 'x',
+        raioNecessarioM: 7,
+        origens: {},
         resultado: {},
         parametros: { ...parametros, acessorios: { ...parametros.acessorios, massaLingadaKg } },
       },
@@ -26,20 +28,25 @@ function arquivoCom(massaLingadaKg: unknown, schemaVersion = SCHEMA_VERSION) {
 
 const FROTA = Object.keys(CATALOGO)
 
-describe('massa da lingada no arquivo de projeto', () => {
-  it('aceita null ("não informada")', () => {
+describe('arquivo de projeto (schema 3, sem orçamentos)', () => {
+  it('aceita null ("não informada") e número', () => {
     expect(() => validarArquivoDeProjeto(arquivoCom(null), FROTA)).not.toThrow()
-  })
-
-  it('continua aceitando número, inclusive de arquivos da versão 1', () => {
-    expect(() => validarArquivoDeProjeto(arquivoCom(150, 1), FROTA)).not.toThrow()
+    expect(() => validarArquivoDeProjeto(arquivoCom(150), FROTA)).not.toThrow()
   })
 
   it('recusa texto', () => {
     expect(() => validarArquivoDeProjeto(arquivoCom('150'), FROTA)).toThrow(ErroDeImportacao)
   })
 
-  it('a versão do formato subiu com o null novo', () => {
-    expect(SCHEMA_VERSION).toBe(2)
+  it('recusa arquivos das versões 1 e 2 (com orçamentos)', () => {
+    for (const v of [1, 2]) {
+      expect(() => validarArquivoDeProjeto(arquivoCom(150, v), FROTA)).toThrow(
+        'Arquivo de uma versão anterior (com orçamentos) não é mais aceito.',
+      )
+    }
+  })
+
+  it('a versão do formato é 3', () => {
+    expect(SCHEMA_VERSION).toBe(3)
   })
 })

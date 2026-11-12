@@ -13,7 +13,7 @@ export function useAlteracoesNaoSalvas(): boolean {
 
 /**
  * Cenário aberto (Épico 15, RF24), no topo do painel de resultado: de onde
- * ele veio (projeto › orçamento › cenário), se há alterações não salvas e —
+ * ele veio (projeto › operação), se há alterações não salvas e —
  * quando o cenário foi salvo com outra versão das tabelas ou do critério de
  * giro — o resultado SALVO lado a lado com o RECALCULADO agora.
  */
@@ -24,7 +24,7 @@ export function CenarioAberto() {
   const alterado = useAlteracoesNaoSalvas()
   if (!aberto) return null
 
-  const { cenario, projeto, orcamento } = aberto
+  const { cenario, projeto } = aberto
   const versoes = versoesDiferentes(cenario)
   const salvo = cenario.resultado
   const capacidade = (kg: number | null) => (kg === null ? 'sem dado' : formatarMassa(kg, unidade))
@@ -32,7 +32,7 @@ export function CenarioAberto() {
   return (
     <section className="cenario-aberto" aria-label="Cenário aberto" data-testid="cenario-aberto">
       <div className="cenario-aberto__caminho">
-        {projeto.cliente} — {projeto.obra} › {orcamento.nome}
+        {projeto.cliente} — {projeto.obra}
       </div>
       <div className="cenario-aberto__nome">
         {cenario.nome}

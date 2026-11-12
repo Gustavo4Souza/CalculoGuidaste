@@ -12,7 +12,7 @@ import { useSituacaoDasEtapas } from './useSituacaoDasEtapas'
  */
 export function BarraDeEtapas() {
   const etapa = useFluxoStore((s) => s.etapa)
-  const orcamentoAtivo = useFluxoStore((s) => s.orcamentoAtivo)
+  const projetoAtivo = useFluxoStore((s) => s.projetoAtivo)
   const livre = useFluxoStore((s) => s.livre)
   const irPara = useFluxoStore((s) => s.irPara)
   const cenarioAberto = useProjetosStore((s) => s.aberto !== null)
@@ -49,11 +49,11 @@ export function BarraDeEtapas() {
         })}
       </ol>
 
-      {/* Com cenário salvo, a barra de título já mostra projeto, orçamento e cenário. */}
+      {/* Com cenário salvo, a barra de título já mostra projeto e operação. */}
       {!cenarioAberto && (
-        <span className="etapas__contexto" title="Orçamento em que você está trabalhando">
-          {orcamentoAtivo
-            ? `${orcamentoAtivo.projeto.cliente} › ${orcamentoAtivo.orcamento.nome}`
+        <span className="etapas__contexto" title="Projeto em que você está trabalhando">
+          {projetoAtivo
+            ? `${projetoAtivo.cliente} › ${projetoAtivo.obra}`
             : livre
               ? 'Simulação livre — o projeto é criado ao salvar'
               : 'Sem projeto'}

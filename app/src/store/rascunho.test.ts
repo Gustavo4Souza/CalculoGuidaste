@@ -13,7 +13,8 @@ function armazenamento() {
 const rascunho = (): Rascunho => ({
   etapa: 'carga',
   livre: false,
-  orcamentoAtivo: null,
+  projetoAtivo: null,
+  origens: {},
   raioNecessarioM: 7.5,
   configuracaoEscolhida: false,
   cenario: parametrosIniciais(MD),

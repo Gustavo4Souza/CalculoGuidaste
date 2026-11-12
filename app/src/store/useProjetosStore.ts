@@ -1,58 +1,63 @@
 /**
- * Projetos, orçamentos e cenários salvos (Épico 15, RF24) — estado do
- * gerenciador e do cenário aberto. Fala só com a interface
- * `RepositorioProjetos` (persistencia/repositorio.ts), nunca com o IndexedDB
- * direto. Abrir um cenário carrega os parâmetros salvos na store da
- * simulação (estado único, Épico 11) — o resultado é recalculado na hora.
+ * Projetos e operações salvas (Épicos 15 e 19, RF24) — estado do gerenciador
+ * e da operação aberta. Fala só com a interface `RepositorioProjetos`
+ * (persistencia/repositorio.ts), nunca com o IndexedDB direto. Abrir uma
+ * operação carrega os parâmetros e as origens salvas na store da simulação
+ * (estado único, Épico 11) — o resultado é recalculado na hora.
  */
 import { create } from 'zustand'
 import { ErroDeImportacao } from '../persistencia/arquivoDeProjeto'
 import { montarDadosCenario } from '../persistencia/montarCenario'
 import { repositorio } from '../persistencia/repositorio'
-import type { ArquivoDeProjeto, CenarioSalvo, DadosProjeto, Orcamento, Projeto } from '../types/projeto'
+import type { ArquivoDeProjeto, CenarioSalvo, DadosProjeto, Projeto } from '../types/projeto'
 import { useSimulacaoStore } from './useSimulacaoStore'
 
 export interface CenarioAberto {
   cenario: CenarioSalvo
   projeto: Projeto
-  orcamento: Orcamento
+}
+
+/**
+ * O raio necessário do pedido vive na store do fluxo, que importa esta; para
+ * não criar importação circular, o fluxo registra aqui como lê-lo.
+ */
+let lerRaioDoPedido: () => number | null = () => null
+export function registrarLeitorDoRaio(ler: () => number | null): void {
+  lerRaioDoPedido = ler
+}
+
+function dadosDaTela(projetoId: string, nome: string) {
+  const { cenario, origens } = useSimulacaoStore.getState()
+  return montarDadosCenario(projetoId, nome, cenario, { raioNecessarioM: lerRaioDoPedido(), origens })
 }
 
 interface ProjetosState {
   busca: string
   projetos: Projeto[]
   projetoId: string | null
-  orcamentos: Orcamento[]
-  orcamentoId: string | null
+  /** Operações do projeto selecionado no gerenciador. */
   cenarios: CenarioSalvo[]
-  /** O cenário em edição na tela, se ele veio de (ou foi salvo em) um orçamento. */
+  /** A operação em edição na tela, se ela veio de (ou foi salva em) um projeto. */
   aberto: CenarioAberto | null
   mensagem: { tipo: 'ok' | 'erro'; texto: string } | null
 
   carregarProjetos: (busca?: string) => Promise<void>
   selecionarProjeto: (id: string | null) => Promise<void>
-  selecionarOrcamento: (id: string | null) => Promise<void>
 
   /** null = falhou (a mensagem de erro fica em `mensagem`). */
   criarProjeto: (dados: DadosProjeto) => Promise<Projeto | null>
   atualizarProjeto: (id: string, dados: DadosProjeto) => Promise<void>
   excluirProjeto: (id: string) => Promise<void>
 
-  /** null = falhou (a mensagem de erro fica em `mensagem`). */
-  criarOrcamento: (projetoId: string, nome: string) => Promise<Orcamento | null>
-  renomearOrcamento: (id: string, nome: string) => Promise<void>
-  excluirOrcamento: (id: string) => Promise<void>
-
-  /** "Salvar como cenário": grava a simulação atual como um cenário NOVO no orçamento. */
-  /** true = salvo; false = falhou (mensagem de erro em `mensagem`). */
-  salvarComoNovo: (orcamentoId: string, nome: string) => Promise<boolean>
-  /** "Salvar": sobrescreve o cenário aberto com a simulação atual. */
+  /** "Salvar como": grava a simulação atual como uma operação NOVA no projeto. true = salvo. */
+  salvarComoNovo: (projetoId: string, nome: string) => Promise<boolean>
+  /** "Salvar": sobrescreve a operação aberta com a simulação atual. */
   salvar: () => Promise<void>
   abrirCenario: (id: string) => Promise<void>
   duplicarCenario: (id: string, nome: string) => Promise<void>
   renomearCenario: (id: string, nome: string) => Promise<void>
   excluirCenario: (id: string) => Promise<void>
-  /** "Novo": a simulação deixa de estar vinculada a um cenário salvo. */
+  /** "Novo": a simulação deixa de estar vinculada a uma operação salva. */
   desvincular: () => void
 
   exportarProjeto: (id: string) => Promise<ArquivoDeProjeto>
@@ -65,20 +70,14 @@ export const useProjetosStore = create<ProjetosState>((set, get) => {
     set({ mensagem: { tipo: 'erro', texto: e instanceof Error ? e.message : 'Erro inesperado ao acessar os dados salvos.' } })
 
   const recarregarCenarios = async () => {
-    const { orcamentoId } = get()
-    set({ cenarios: orcamentoId ? await repositorio.listarCenarios(orcamentoId) : [] })
-  }
-  const recarregarOrcamentos = async () => {
     const { projetoId } = get()
-    set({ orcamentos: projetoId ? await repositorio.listarOrcamentos(projetoId) : [] })
+    set({ cenarios: projetoId ? await repositorio.listarCenarios(projetoId) : [] })
   }
 
   return {
     busca: '',
     projetos: [],
     projetoId: null,
-    orcamentos: [],
-    orcamentoId: null,
     cenarios: [],
     aberto: null,
     mensagem: null,
@@ -92,16 +91,7 @@ export const useProjetosStore = create<ProjetosState>((set, get) => {
     },
 
     selecionarProjeto: async (id) => {
-      set({ projetoId: id, orcamentoId: null, cenarios: [] })
-      try {
-        await recarregarOrcamentos()
-      } catch (e) {
-        erro(e)
-      }
-    },
-
-    selecionarOrcamento: async (id) => {
-      set({ orcamentoId: id })
+      set({ projetoId: id, cenarios: [] })
       try {
         await recarregarCenarios()
       } catch (e) {
@@ -143,51 +133,12 @@ export const useProjetosStore = create<ProjetosState>((set, get) => {
       }
     },
 
-    criarOrcamento: async (projetoId, nome) => {
+    salvarComoNovo: async (projetoId, nome) => {
       try {
-        const orcamento = await repositorio.criarOrcamento({ projetoId, nome, descricao: '' })
-        if (get().projetoId === projetoId) await recarregarOrcamentos()
-        await get().carregarProjetos()
-        return orcamento
-      } catch (e) {
-        erro(e)
-        return null
-      }
-    },
-
-    renomearOrcamento: async (id, nome) => {
-      try {
-        const atual = await repositorio.obterOrcamento(id)
-        if (!atual) return
-        const orcamento = await repositorio.atualizarOrcamento(id, { nome, descricao: atual.descricao })
-        const { aberto } = get()
-        if (aberto?.orcamento.id === id) set({ aberto: { ...aberto, orcamento } })
-        await recarregarOrcamentos()
-      } catch (e) {
-        erro(e)
-      }
-    },
-
-    excluirOrcamento: async (id) => {
-      try {
-        await repositorio.excluirOrcamento(id)
-        if (get().aberto?.orcamento.id === id) set({ aberto: null })
-        if (get().orcamentoId === id) set({ orcamentoId: null, cenarios: [] })
-        await recarregarOrcamentos()
-      } catch (e) {
-        erro(e)
-      }
-    },
-
-    salvarComoNovo: async (orcamentoId, nome) => {
-      try {
-        const parametros = useSimulacaoStore.getState().cenario
-        const cenario = await repositorio.criarCenario(montarDadosCenario(orcamentoId, nome, parametros))
-        const orcamento = (await repositorio.obterOrcamento(orcamentoId))!
-        const projeto = (await repositorio.obterProjeto(orcamento.projetoId))!
-        set({ aberto: { cenario, projeto, orcamento }, mensagem: { tipo: 'ok', texto: `Cenário "${nome}" salvo.` } })
-        await get().selecionarProjeto(projeto.id)
-        await get().selecionarOrcamento(orcamentoId)
+        const cenario = await repositorio.criarCenario(dadosDaTela(projetoId, nome))
+        const projeto = (await repositorio.obterProjeto(projetoId))!
+        set({ aberto: { cenario, projeto }, mensagem: { tipo: 'ok', texto: `Operação "${nome}" salva.` } })
+        await get().selecionarProjeto(projetoId)
         await get().carregarProjetos()
         return true
       } catch (e) {
@@ -200,12 +151,8 @@ export const useProjetosStore = create<ProjetosState>((set, get) => {
       const { aberto } = get()
       if (!aberto) return
       try {
-        const parametros = useSimulacaoStore.getState().cenario
-        const cenario = await repositorio.atualizarCenario(
-          aberto.cenario.id,
-          montarDadosCenario(aberto.orcamento.id, aberto.cenario.nome, parametros),
-        )
-        set({ aberto: { ...aberto, cenario }, mensagem: { tipo: 'ok', texto: `Cenário "${cenario.nome}" salvo.` } })
+        const cenario = await repositorio.atualizarCenario(aberto.cenario.id, dadosDaTela(aberto.projeto.id, aberto.cenario.nome))
+        set({ aberto: { ...aberto, cenario }, mensagem: { tipo: 'ok', texto: `Operação "${cenario.nome}" salva.` } })
         await recarregarCenarios()
       } catch (e) {
         erro(e)
@@ -215,11 +162,10 @@ export const useProjetosStore = create<ProjetosState>((set, get) => {
     abrirCenario: async (id) => {
       try {
         const cenario = await repositorio.obterCenario(id)
-        if (!cenario) throw new Error('Cenário não encontrado.')
-        const orcamento = (await repositorio.obterOrcamento(cenario.orcamentoId))!
-        const projeto = (await repositorio.obterProjeto(orcamento.projetoId))!
-        useSimulacaoStore.getState().carregarCenario(cenario.parametros)
-        set({ aberto: { cenario, projeto, orcamento }, mensagem: null })
+        if (!cenario) throw new Error('Operação não encontrada.')
+        const projeto = (await repositorio.obterProjeto(cenario.projetoId))!
+        useSimulacaoStore.getState().carregarCenario(cenario.parametros, cenario.origens ?? {})
+        set({ aberto: { cenario, projeto }, mensagem: null })
       } catch (e) {
         erro(e)
       }

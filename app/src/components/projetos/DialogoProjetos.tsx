@@ -54,14 +54,14 @@ function FormularioProjeto({
 }
 
 /**
- * Gerenciador de projetos, orçamentos e cenários (Épico 15, RF24):
- * Projeto → Orçamento → Cenários, com criar / buscar / editar / duplicar /
- * excluir / abrir, exportar o projeto em JSON e escolher cenários para
+ * Gerenciador de projetos e operações (Épicos 15 e 19, RF24):
+ * Projeto → Operações, com criar / buscar / editar / duplicar /
+ * excluir / abrir, exportar o projeto em JSON e escolher operações para
  * comparar lado a lado.
  */
 export function DialogoProjetos() {
   return (
-    <Dialogo nome="projetos" titulo="Projetos e cenários" largura={1100}>
+    <Dialogo nome="projetos" titulo="Projetos e operações" largura={1100}>
       <GerenciadorDeProjetos />
     </Dialogo>
   )
@@ -71,7 +71,6 @@ function GerenciadorDeProjetos() {
   const s = useProjetosStore()
   const abrirDialogo = useInterfaceStore((st) => st.abrirDialogo)
   const [editando, setEditando] = useState<Projeto | 'novo' | null>(null)
-  const [novoOrcamento, setNovoOrcamento] = useState('')
   const [paraComparar, setParaComparar] = useState<string[]>([])
 
   useEffect(() => {
@@ -126,7 +125,10 @@ function GerenciadorDeProjetos() {
                 <button
                   type="button"
                   className={`projetos__item ${p.id === s.projetoId ? 'projetos__item--ativo' : ''}`}
-                  onClick={() => void s.selecionarProjeto(p.id)}
+                  onClick={() => {
+                    setParaComparar([])
+                    void s.selecionarProjeto(p.id)
+                  }}
                 >
                   <strong>{p.cliente}</strong>
                   <span>{p.obra}</span>
@@ -155,7 +157,7 @@ function GerenciadorDeProjetos() {
                 type="button"
                 className="comando comando--perigo"
                 onClick={() =>
-                  confirmar(`Excluir o projeto "${projetoSelecionado.cliente} — ${projetoSelecionado.obra}" com todos os orçamentos e cenários?`) &&
+                  confirmar(`Excluir o projeto "${projetoSelecionado.cliente} — ${projetoSelecionado.obra}" com todas as operações?`) &&
                   void s.excluirProjeto(projetoSelecionado.id)
                 }
               >
@@ -165,86 +167,18 @@ function GerenciadorDeProjetos() {
           )}
         </section>
 
-        {/* ---------------------------------------------- orçamentos */}
-        <section className="projetos__coluna" aria-label="Orçamentos">
-          <h3>Orçamentos</h3>
+        {/* ------------------------------------------------ cenários */}
+        <section className="projetos__coluna projetos__coluna--larga" aria-label="Operações">
+          <h3>Operações</h3>
           {!s.projetoId ? (
             <p className="projetos__vazio">Selecione um projeto.</p>
-          ) : (
-            <>
-              <form
-                className="projetos__inline"
-                onSubmit={async (e) => {
-                  e.preventDefault()
-                  if (!novoOrcamento.trim() || !s.projetoId) return
-                  const o = await s.criarOrcamento(s.projetoId, novoOrcamento.trim())
-                  if (!o) return // a mensagem de erro aparece no topo do gerenciador
-                  setNovoOrcamento('')
-                  await s.selecionarOrcamento(o.id)
-                }}
-              >
-                <input
-                  placeholder="Nome do novo orçamento"
-                  aria-label="Nome do novo orçamento"
-                  value={novoOrcamento}
-                  onChange={(e) => setNovoOrcamento(e.target.value)}
-                />
-                <button type="submit" className="comando comando--destaque" disabled={!novoOrcamento.trim()}>
-                  + Criar
-                </button>
-              </form>
-              <ul className="projetos__lista">
-                {s.orcamentos.map((o) => (
-                  <li key={o.id} className="projetos__linha">
-                    <button
-                      type="button"
-                      className={`projetos__item ${o.id === s.orcamentoId ? 'projetos__item--ativo' : ''}`}
-                      onClick={() => {
-                        setParaComparar([])
-                        void s.selecionarOrcamento(o.id)
-                      }}
-                    >
-                      <strong>{o.nome}</strong>
-                    </button>
-                    <button
-                      type="button"
-                      className="comando"
-                      title="Renomear orçamento"
-                      onClick={() => {
-                        const nome = window.prompt('Novo nome do orçamento', o.nome)
-                        if (nome?.trim()) void s.renomearOrcamento(o.id, nome.trim())
-                      }}
-                    >
-                      ✎
-                    </button>
-                    <button
-                      type="button"
-                      className="comando comando--perigo"
-                      title="Excluir orçamento"
-                      onClick={() => confirmar(`Excluir o orçamento "${o.nome}" e todos os seus cenários?`) && void s.excluirOrcamento(o.id)}
-                    >
-                      🗑
-                    </button>
-                  </li>
-                ))}
-                {s.orcamentos.length === 0 && <li className="projetos__vazio">Nenhum orçamento neste projeto.</li>}
-              </ul>
-            </>
-          )}
-        </section>
-
-        {/* ------------------------------------------------ cenários */}
-        <section className="projetos__coluna projetos__coluna--larga" aria-label="Cenários">
-          <h3>Cenários</h3>
-          {!s.orcamentoId ? (
-            <p className="projetos__vazio">Selecione um orçamento.</p>
           ) : (
             <>
               <table className="projetos__tabela">
                 <thead>
                   <tr>
                     <th aria-label="Comparar" />
-                    <th>Cenário</th>
+                    <th>Operação</th>
                     <th>Guindaste</th>
                     <th>Utilização</th>
                     <th>Status</th>
@@ -284,9 +218,9 @@ function GerenciadorDeProjetos() {
                         <button
                           type="button"
                           className="comando"
-                          title="Duplicar cenário"
+                          title="Duplicar operação"
                           onClick={() => {
-                            const nome = window.prompt('Nome do novo cenário', `${c.nome} (cópia)`)
+                            const nome = window.prompt('Nome da nova operação', `${c.nome} (cópia)`)
                             if (nome?.trim()) void s.duplicarCenario(c.id, nome.trim())
                           }}
                         >
@@ -295,9 +229,9 @@ function GerenciadorDeProjetos() {
                         <button
                           type="button"
                           className="comando"
-                          title="Renomear cenário"
+                          title="Renomear operação"
                           onClick={() => {
-                            const nome = window.prompt('Novo nome do cenário', c.nome)
+                            const nome = window.prompt('Novo nome da operação', c.nome)
                             if (nome?.trim()) void s.renomearCenario(c.id, nome.trim())
                           }}
                         >
@@ -306,8 +240,8 @@ function GerenciadorDeProjetos() {
                         <button
                           type="button"
                           className="comando comando--perigo"
-                          title="Excluir cenário"
-                          onClick={() => confirmar(`Excluir o cenário "${c.nome}"?`) && void s.excluirCenario(c.id)}
+                          title="Excluir operação"
+                          onClick={() => confirmar(`Excluir a operação "${c.nome}"?`) && void s.excluirCenario(c.id)}
                         >
                           🗑
                         </button>
@@ -317,7 +251,7 @@ function GerenciadorDeProjetos() {
                   {s.cenarios.length === 0 && (
                     <tr>
                       <td colSpan={6} className="projetos__vazio">
-                        Nenhum cenário. Use "Salvar como cenário" na barra de comandos.
+                        Nenhuma operação. Use "Salvar como operação" na barra de comandos.
                       </td>
                     </tr>
                   )}
@@ -328,7 +262,7 @@ function GerenciadorDeProjetos() {
                   type="button"
                   className="comando comando--destaque"
                   disabled={paraComparar.length < 2}
-                  title="Marque 2 ou mais cenários"
+                  title="Marque 2 ou mais operações"
                   onClick={() => {
                     useInterfaceStore.getState().definirComparacao(paraComparar)
                     abrirDialogo('comparar')
