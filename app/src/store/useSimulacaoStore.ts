@@ -20,6 +20,7 @@ import { normalizarGiro } from '../engine/classificarGiro'
 import { calcularPonta, resolverAnguloParaRaio } from '../engine/geometriaLanca'
 import type { AvaliacaoDoCenario, ParametrosDoCenario, PosicaoSapata } from '../types/cenario'
 import type { ConfiguracaoViavel, Guindaste, TabelaCargaVarianteA } from '../types/guindaste'
+import { camposAlterados, type OrigensDosCampos } from '../config/padroesRibas'
 import { parametrosIniciais } from './parametrosIniciais'
 
 const GUINDASTE_INICIAL = 'MD-300L'
@@ -62,13 +63,16 @@ interface SimulacaoState {
   cenario: ParametrosDoCenario
   /** Derivada de `cenario` — nunca editar diretamente. */
   avaliacao: AvaliacaoDoCenario
+  /** Campos preenchidos com o padrão da Ribas (Épico 19). Toda escrita que muda um deles remove a marca. */
+  origens: OrigensDosCampos
 
   buscaPesoKg: number
   configuracoesViaveis: ConfiguracaoViavel[]
 
   selecionarGuindaste: (id: string) => void
   /** Substitui o cenário inteiro (ex.: reabrir um cenário salvo, Épico 15). */
-  carregarCenario: (cenario: ParametrosDoCenario) => void
+  /** `origens` omitido = mantém as atuais (restaurar a tela, desfazer uma edição). */
+  carregarCenario: (cenario: ParametrosDoCenario, origens?: OrigensDosCampos) => void
   /** Escrita genérica para campos sem regra de limite própria (carga, acessórios, ambiente...). */
   atualizarCenario: (alterar: (rascunho: ParametrosDoCenario) => void) => void
 
@@ -94,24 +98,29 @@ export const useSimulacaoStore = create<SimulacaoState>((set, get) => {
   const alterar = (fn: (rascunho: ParametrosDoCenario, ctx: ContextoDoGuindaste) => void) => {
     const rascunho = structuredClone(get().cenario)
     fn(rascunho, contexto(rascunho))
-    set(comAvaliacao(rascunho))
+    const alterados = camposAlterados(get().cenario, rascunho)
+    if (alterados.length === 0) return set(comAvaliacao(rascunho))
+    const origens = { ...get().origens }
+    for (const c of alterados) delete origens[c]
+    set({ ...comAvaliacao(rascunho), origens })
   }
 
   return {
     guindastes: Object.values(CATALOGO).map((c) => c.guindaste),
     ...comAvaliacao(cenarioInicial),
+    origens: {},
     buscaPesoKg: 0,
     configuracoesViaveis: [],
 
     selecionarGuindaste: (id) => {
       const ctx = CATALOGO[id]
       if (!ctx) return
-      set(comAvaliacao(parametrosIniciais(ctx)))
+      set({ ...comAvaliacao(parametrosIniciais(ctx)), origens: {} })
     },
 
-    carregarCenario: (cenario) => {
+    carregarCenario: (cenario, origens) => {
       if (!CATALOGO[cenario.guindasteId]) return
-      set(comAvaliacao(structuredClone(cenario)))
+      set({ ...comAvaliacao(structuredClone(cenario)), ...(origens ? { origens: { ...origens } } : {}) })
     },
 
     atualizarCenario: (fn) => alterar((rascunho) => fn(rascunho)),

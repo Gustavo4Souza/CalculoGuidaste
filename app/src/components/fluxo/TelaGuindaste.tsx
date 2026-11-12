@@ -161,7 +161,7 @@ export function TelaGuindaste() {
 
   const resultado = useMemo(() => {
     if (raio === null) return null
-    const candidatos = frotaParaSugestao().map((ctx) => ({ ctx, base: baseDoPedido(ctx, cenario) }))
+    const candidatos = frotaParaSugestao().map((ctx) => ({ ctx, base: baseDoPedido(ctx, cenario, useSimulacaoStore.getState().origens).parametros }))
     return sugerirConfiguracoes(candidatos, raio)
   }, [cenario, raio])
 

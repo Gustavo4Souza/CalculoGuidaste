@@ -9,6 +9,7 @@
  * trabalhando e o raio necessário do pedido (que não faz parte do cenário).
  */
 import { create } from 'zustand'
+import { aplicarPadroes, type OrigensDosCampos } from '../config/padroesRibas'
 import { CATALOGO } from '../data/catalogo'
 import type { ContextoDoGuindaste } from '../engine/avaliarCenario'
 import type { ParametrosDoCenario } from '../types/cenario'
@@ -65,7 +66,11 @@ export function situacaoAtual() {
  * guindaste (da ficha) com a carga, os acessórios, os limites, o ambiente e
  * a massa linear do cabo que o engenheiro informou na etapa ②.
  */
-export function baseDoPedido(ctx: ContextoDoGuindaste, pedido: ParametrosDoCenario): ParametrosDoCenario {
+export function baseDoPedido(
+  ctx: ContextoDoGuindaste,
+  pedido: ParametrosDoCenario,
+  origensDoPedido: OrigensDosCampos = {},
+): { parametros: ParametrosDoCenario; origens: OrigensDosCampos } {
   const p = parametrosIniciais(ctx)
   p.carga = structuredClone(pedido.carga)
   p.acessorios = structuredClone(pedido.acessorios)
@@ -73,7 +78,14 @@ export function baseDoPedido(ctx: ContextoDoGuindaste, pedido: ParametrosDoCenar
   p.limiteUtilizacaoPercentual = pedido.limiteUtilizacaoPercentual
   p.ambiente = structuredClone(pedido.ambiente)
   p.cabo.massaLinearKgM = pedido.cabo.massaLinearKgM
-  return p
+  // Campos copiados do pedido herdam a origem do pedido; pernas e moitão dependem
+  // do guindaste e recebem o padrão sobre a ficha DESTE guindaste.
+  const herdadas: OrigensDosCampos = {}
+  for (const c of ['cabo.massaLinearKgM', 'acessorios.massaLingadaKg', 'acessorios.alturaLingadaM'] as const) {
+    if (origensDoPedido[c]) herdadas[c] = 'padrao'
+  }
+  const { parametros, origens } = aplicarPadroes(p)
+  return { parametros, origens: { ...herdadas, ...origens } }
 }
 
 export const useFluxoStore = create<FluxoState>((set, get) => ({
