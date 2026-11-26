@@ -8,6 +8,7 @@ import { useSimulacaoStore } from '../../store/useSimulacaoStore'
 import { POSICOES_SAPATA, type PosicaoSapata } from '../../types/cenario'
 import { ehAproximado } from '../../types/especificacao'
 import { CampoParametro } from '../CampoParametro'
+import { CampoLimiteSeguranca } from '../CampoLimiteSeguranca'
 import type { IdNo } from './nos'
 
 const ROTULO_SAPATA: Record<PosicaoSapata, string> = {
@@ -412,16 +413,7 @@ export function PropriedadesDoNo({ no }: { no: IdNo }) {
             min={0}
             dica={`base da carga · ponta a ${m(geo.alturaPontaM)}`}
           />
-          <CampoParametro
-            rotulo="Limite de utilização"
-            unidade="%"
-            casas={0}
-            valor={cenario.limiteUtilizacaoPercentual}
-            aoMudar={(v) => atualizar((c) => void (c.limiteUtilizacaoPercentual = Math.min(100, Math.max(1, v))))}
-            min={1}
-            max={100}
-            dica="acima disto o resultado vira Atenção"
-          />
+          <CampoLimiteSeguranca />
         </Grupo>
       )
 

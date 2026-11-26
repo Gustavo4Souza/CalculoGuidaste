@@ -119,6 +119,22 @@ describe('montarRelatorioCenario (Épico 16, RF26) — valores reais', () => {
     expect(ok.tarja).toBeNull()
   })
 
+  it('26/11/2026 — limite acima da tabela: operação acima dela leva a tarja OPERAÇÃO COM RISCO — INVIÁVEL', () => {
+    const base = montarRelatorioCenario({ parametros: parametros(), nome: 'x', agora: AGORA }).cenarios[0]
+    expect(base.parametros.find((l) => l.rotulo.startsWith('Limite de utilização'))?.valor).toBe('100% da tabela (85% do tombamento)')
+
+    // Sobe a carga até ~105% da tabela, com limite de 110% (cliente assumindo o risco).
+    const capacidade = (p: ParametrosDoCenario) => montarRelatorioCenario({ parametros: p, nome: 'x', agora: AGORA }).cenarios[0]
+    const p = parametros((q) => void (q.limiteUtilizacaoPercentual = 110))
+    const cap = Number(capacidade(p).resumo[0][1].replace(/\D/g, ''))
+    p.carga.pesoKg = Math.ceil(cap * 1.05)
+    const risco = capacidade(p)
+    expect(risco.status.codigo).toBe('nok')
+    expect(risco.tarja).toContain('OPERAÇÃO COM RISCO — INVIÁVEL')
+    expect(risco.avisos.some((a) => a.includes('o cliente assume o risco'))).toBe(true)
+    expect(risco.parametros.find((l) => l.rotulo.startsWith('Limite de utilização'))?.valor).toContain('ACIMA DA TABELA DO FABRICANTE')
+  })
+
   it('avisa quando o cenário foi salvo com outra versão das tabelas', () => {
     const p = parametros()
     const [c] = montarRelatorioCenario({

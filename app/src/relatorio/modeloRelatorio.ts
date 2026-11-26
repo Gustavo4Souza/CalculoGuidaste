@@ -16,6 +16,7 @@ import { POSICOES_SAPATA } from '../types/cenario'
 import { ehAproximado } from '../types/especificacao'
 import { listarPadroesAssumidos, type OrigensDosCampos } from '../config/padroesRibas'
 import type { CenarioSalvo, Projeto } from '../types/projeto'
+import { AVISO_RISCO, limiteAcimaDaTabela, limiteEfetivo, tabelaParaTombamento } from '../engine/limiteDeSeguranca'
 
 export interface LinhaParametro {
   grupo: string
@@ -77,6 +78,9 @@ export const AVISO_VALIDACAO =
 export const TARJA_NAO_VALIDADA =
   'OPERAÇÃO NÃO VALIDADA — este cenário NÃO pode ser usado para executar o içamento até que os dados que faltam ' +
   '(ver "Por que não há dado do fabricante") sejam completados e o cálculo refeito.'
+
+/** Pedido do engenheiro (26/11/2026): limite acima da tabela, por conta e risco do cliente. */
+export const TARJA_RISCO = `OPERAÇÃO COM RISCO — INVIÁVEL. ${AVISO_RISCO}`
 
 export const ROTULO_STATUS: Record<StatusDoCenario, string> = {
   ok: 'DENTRO DA CAPACIDADE — sujeita à validação do engenheiro',
@@ -165,7 +169,15 @@ function linhasDeParametros(p: ParametrosDoCenario, a: AvaliacaoDoCenario): Linh
   add('Acessórios', 'Altura da lingada (gancho → topo da carga)', opcional(p.acessorios.alturaLingadaM, m))
   add('Acessórios', 'Balancim', p.acessorios.usaBalancim ? kg(p.acessorios.massaBalancimKg) : 'não utilizado')
   add('Limites', 'Altura de içamento necessária (base da carga)', opcional(p.alturaIcamentoNecessariaM, m))
-  add('Limites', 'Limite de utilização definido pelo engenheiro', `${numero(p.limiteUtilizacaoPercentual, 0)}%`)
+  const espLimite = CATALOGO[p.guindasteId].especificacao
+  const limite = limiteEfetivo(p.limiteUtilizacaoPercentual, espLimite)
+  const tombamento = tabelaParaTombamento(limite, espLimite)
+  add(
+    'Limites',
+    'Limite de utilização definido pelo engenheiro',
+    `${numero(limite, 0)}% da tabela` + (tombamento === null ? '' : ` (${numero(tombamento, 0)}% do tombamento)`) +
+      (limiteAcimaDaTabela(limite) ? ' — ACIMA DA TABELA DO FABRICANTE' : ''),
+  )
   return linhas
 }
 
@@ -205,12 +217,18 @@ export function montarModeloCenario(
   }
   if (ctx.criterioDeGiro.aviso) avisos.push(ctx.criterioDeGiro.aviso)
   if (!salvo) avisos.push('Operação não salva em um projeto no momento da emissão.')
+  if (limiteAcimaDaTabela(limiteEfetivo(parametros.limiteUtilizacaoPercentual, esp))) {
+    avisos.push(
+      'O limite definido pelo engenheiro está acima da tabela do fabricante, a pedido do cliente. ' +
+        'Qualquer operação acima da tabela é com risco e inviável — o cliente assume o risco.',
+    )
+  }
 
   return {
     nome,
     guindaste: { nome: ctx.guindaste.nome, fabricante: ctx.guindaste.fabricante, documentoFonte: esp.documentoFonte },
     status: { codigo: a.status, rotulo: ROTULO_STATUS[a.status] },
-    tarja: a.status === 'sem_dado' ? TARJA_NAO_VALIDADA : null,
+    tarja: a.riscoAcimaDaTabela ? TARJA_RISCO : a.status === 'sem_dado' ? TARJA_NAO_VALIDADA : null,
     resumo: [
       ['Capacidade da tabela', cap.capacidadeKg === null ? 'sem dado do fabricante' : kg(cap.capacidadeKg)],
       ['Somatório de cargas', kg(a.somatorio.totalKg)],

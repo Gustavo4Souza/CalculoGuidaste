@@ -89,6 +89,7 @@
     "centroDeGiroAoSegundoEixoTraseiroM": { "valor": 0, "fonte": "ficha p.4 (linha tracejada sobre o 2º eixo traseiro)" },
     "comprimentoSecaoLancaM": { "valor": 10.5, "fonte": "aproximado" }
   },
+  "baseDaTabela": { "percentualTombamento": 85, "fonte": "ficha (notas da tabela: cargas a 85% do tombamento)" },
   "notas": [
     "Tabela a 85% de tombamento, incluindo o peso do gancho principal (235 kg) — JIB: gancho do JIB (67 kg).",
     "Cargas acima da linha em negrito calculadas com base na resistência da estrutura; abaixo, com base na estabilidade.",

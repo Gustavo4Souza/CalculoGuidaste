@@ -3,8 +3,7 @@ import { CORES_MAPA } from './MapaNoChao'
 
 const ITENS = [
   { status: 'ok', rotulo: 'OK' },
-  { status: 'atencao', rotulo: 'Atenção (limite do engenheiro)' },
-  { status: 'nok', rotulo: 'NOK' },
+  { status: 'nok', rotulo: 'NOK (tabela ou limite do engenheiro)' },
   { status: 'sem_dado', rotulo: 'Sem dado do fabricante' },
 ] as const
 

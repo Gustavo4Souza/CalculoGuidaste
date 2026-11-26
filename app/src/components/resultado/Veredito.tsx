@@ -1,4 +1,5 @@
-import { CircleAlert, CircleCheck, CircleHelp, CircleX, type LucideIcon } from 'lucide-react'
+import { CircleAlert, CircleCheck, CircleHelp, CircleX, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { AVISO_RISCO } from '../../engine/limiteDeSeguranca'
 import { useFluxoStore } from '../../store/useFluxoStore'
 import { formatarPercentual, useInterfaceStore } from '../../store/useInterfaceStore'
 import type { AvaliacaoDoCenario, StatusDoCenario } from '../../types/cenario'
@@ -48,7 +49,11 @@ export function Veredito({
   const { status, percentualUtilizacao, verificacoes, motivosSemDado } = avaliacao
   const pct = percentualUtilizacao ?? 0
   const { classe, Icone } = VISUAL[status]
-  const reprovadas = verificacoes.filter((v) => !v.aprovada && v.id !== 'limite_engenheiro')
+  // Com a capacidade estourada, o limite do engenheiro repetiria a mesma coisa.
+  const capacidadeReprovada = verificacoes.some((v) => v.id === 'capacidade' && !v.aprovada)
+  const reprovadas = verificacoes.filter(
+    (v) => !v.aprovada && !(v.id === 'limite_engenheiro' && capacidadeReprovada),
+  )
 
   return (
     <div className={`veredito status-chip status-chip--${classe}`} role="status">
@@ -70,6 +75,15 @@ export function Veredito({
         </p>
       )}
 
+      {avaliacao.riscoAcimaDaTabela && (
+        <p className="aviso-risco" role="alert">
+          <TriangleAlert size={16} aria-hidden="true" />
+          <span>
+            <strong>OPERAÇÃO COM RISCO — INVIÁVEL.</strong> {AVISO_RISCO}
+          </span>
+        </p>
+      )}
+
       {status === 'nok' && (
         <ul className="status-chip__lista">
           {reprovadas.map((v) => (
@@ -78,6 +92,11 @@ export function Veredito({
                 {v.id === 'capacidade' ? (
                   <>
                     <strong>Carga excede a capacidade da tabela</strong> — utilização de {formatarPercentual(pct)}.
+                  </>
+                ) : v.id === 'limite_engenheiro' ? (
+                  <>
+                    <strong>Acima do limite definido pelo engenheiro</strong> — utilização de {formatarPercentual(pct)}{' '}
+                    (limite de {formatarPercentual(limitePercentual)} da tabela).
                   </>
                 ) : (
                   <>

@@ -24,8 +24,9 @@ export function MedidorCapacidade({
 
   const percentualUsado = (somatorioDeCargasKg / capacidadeMaximaKg) * 100
   const posicao = (pct: number) => `${(Math.min(pct, LIMITE_VISUAL_PERCENTUAL) / LIMITE_VISUAL_PERCENTUAL) * 100}%`
-  const cor =
-    percentualUsado > 100 ? 'var(--nok)' : percentualUsado > limiteUtilizacaoPercentual ? 'var(--atencao)' : 'var(--ok)'
+  // Passar da tabela OU do limite do engenheiro reprova (vermelho).
+  const cor = percentualUsado > Math.min(100, limiteUtilizacaoPercentual) + 1e-9 ? 'var(--nok)' : 'var(--ok)'
+  const temMarca = Math.abs(limiteUtilizacaoPercentual - 100) > 1e-9
 
   return (
     <figure className="medidor" aria-label={`Utilização de ${formatarPercentual(percentualUsado)} da capacidade da tabela`}>
@@ -36,15 +37,15 @@ export function MedidorCapacidade({
       <div className="medidor__trilho">
         <div className="medidor__preenchimento" style={{ width: posicao(percentualUsado), background: cor }} />
         <div className="medidor__marca medidor__marca--fabricante" style={{ left: posicao(100) }} />
-        {limiteUtilizacaoPercentual < 100 && (
+        {temMarca && (
           <div className="medidor__marca medidor__marca--engenheiro" style={{ left: posicao(limiteUtilizacaoPercentual) }} />
         )}
       </div>
       <div className="medidor__escala">
         <span>0%</span>
-        {limiteUtilizacaoPercentual < 100 && (
+        {temMarca && (
           <span className="medidor__rotulo-marca medidor__rotulo-marca--engenheiro" style={{ left: posicao(limiteUtilizacaoPercentual) }}>
-            engenheiro {limiteUtilizacaoPercentual}%
+            engenheiro {formatarPercentual(limiteUtilizacaoPercentual)}
           </span>
         )}
         <span className="medidor__rotulo-marca" style={{ left: posicao(100) }}>

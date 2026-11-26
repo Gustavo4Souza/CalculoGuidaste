@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import { useFluxoStore } from '../../store/useFluxoStore'
 import { useSimulacaoStore } from '../../store/useSimulacaoStore'
 import { CampoParametro } from '../CampoParametro'
+import { CampoLimiteSeguranca } from '../CampoLimiteSeguranca'
 import { SecaoAvancado } from './SecaoAvancado'
 import { useSituacaoDasEtapas } from './useSituacaoDasEtapas'
 
@@ -56,16 +57,7 @@ export function TelaLocal() {
       </section>
 
       <SecaoAvancado>
-        <CampoParametro
-          rotulo="Limite de utilização"
-          unidade="%"
-          casas={0}
-          valor={cenario.limiteUtilizacaoPercentual}
-          aoMudar={(v) => atualizar((c) => void (c.limiteUtilizacaoPercentual = Math.min(100, Math.max(1, v))))}
-          min={1}
-          max={100}
-          dica="acima disto o resultado vira Atenção"
-        />
+        <CampoLimiteSeguranca />
         <CampoParametro
           rotulo="Vento máximo previsto"
           unidade="m/s"

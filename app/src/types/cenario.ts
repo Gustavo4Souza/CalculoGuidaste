@@ -81,7 +81,13 @@ export interface ParametrosDoCenario {
   /** Altura (do solo) em que a base da carga precisa chegar; null = não verificar. */
   alturaIcamentoNecessariaM: number | null
 
-  /** Limite de utilização definido pelo engenheiro, em % da capacidade da tabela (ex.: 85). */
+  /**
+   * Limite de utilização definido pelo engenheiro, em % da capacidade da tabela.
+   * 100% = a própria tabela (MD-300L: 85% do tombamento). Pode passar de 100%
+   * quando o cliente assume o risco — a operação continua REPROVADA (acima da
+   * tabela do fabricante) e ganha o aviso de risco no sistema e no relatório.
+   * Teto: o tombamento (100 ÷ base da tabela), ou 100% se a ficha não traz a base.
+   */
   limiteUtilizacaoPercentual: number
 
   /** Só informativos (não há dado nas fichas para verificação) — vão para o relatório. */
@@ -153,4 +159,9 @@ export interface AvaliacaoDoCenario {
   verificacoes: Verificacao[]
   /** Por que a capacidade não pode ser validada (RF17) — vazio quando há dado. */
   motivosSemDado: string[]
+  /**
+   * Operação acima da tabela do fabricante, mas dentro do limite que o cliente
+   * aceitou (limite > 100%): com risco e inviável pela tabela — status nok.
+   */
+  riscoAcimaDaTabela: boolean
 }

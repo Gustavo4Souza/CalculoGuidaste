@@ -279,13 +279,23 @@ test('indicador visual de status (Task 4.1 / RF03) muda entre dentro do limite e
   await expect(page.locator('.status-chip--good')).toContainText('Dentro da capacidade da tabela')
   await expect(page.locator('.status-chip--good')).toContainText('Utilização de 75,0%')
 
-  await preencher(page, 'Limites e operação', 'Limite de utilização (%)', '70')
-  await expect(page.locator('.status-chip--warning')).toContainText('Dentro da capacidade, com atenção')
-  await expect(page.locator('.status-chip--warning')).toContainText('acima do limite de 70%')
+  // 26/11/2026 — limite em % do TOMBAMENTO (tabela do MD-300L = 85%). 60% → 70,6% da tabela; passar dele reprova.
+  await preencher(page, 'Limites e operação', 'Limite de tombamento (%)', '60')
+  await expect(page.locator('.status-chip--critical')).toContainText('Acima do limite definido pelo engenheiro')
+  await expect(page.locator('.status-chip--critical')).toContainText('limite de 70,6% da tabela')
+  await expect(page.locator('.aviso-risco')).toHaveCount(0)
+
+  // Cliente assume o risco: 95% do tombamento (111,8% da tabela). Acima da tabela continua reprovado, com o aviso.
+  await preencher(page, 'Limites e operação', 'Limite de tombamento (%)', '95')
+  await expect(page.locator('.aviso-risco').first()).toContainText('inviável')
+  await preencher(page, 'Carga', 'Peso da carga (kg)', '22000')
+  await expect(page.locator('.status-chip--critical')).toContainText('OPERAÇÃO COM RISCO — INVIÁVEL')
+  await expect(page.locator('.status-chip--critical')).toContainText('Carga excede a capacidade da tabela')
 
   await preencher(page, 'Carga', 'Peso da carga (kg)', '25000')
   await expect(page.locator('.status-chip--critical')).toContainText('Carga excede a capacidade da tabela')
   await expect(page.locator('.status-chip--critical')).toContainText('utilização de 125,0%')
+  await expect(page.locator('.status-chip--critical')).not.toContainText('OPERAÇÃO COM RISCO')
 
   // Raio inalcançável → lança deitada (raio 12,70 m), além da última célula da coluna 14,10 m (12 m).
   await preencher(page, 'Lança', RAIO, '999')

@@ -22,6 +22,7 @@ import type {
   Verificacao,
 } from '../types/cenario'
 import { POSICOES_SAPATA } from '../types/cenario'
+import { limiteEfetivo, tabelaParaTombamento } from './limiteDeSeguranca'
 import type { EspecificacaoGuindaste } from '../types/especificacao'
 import type {
   Guindaste,
@@ -250,6 +251,7 @@ export function avaliarCenario(p: ParametrosDoCenario, ctx: ContextoDoGuindaste)
 
   // --- Verificações ----------------------------------------------------------
   const verificacoes: Verificacao[] = []
+  const limite = limiteEfetivo(p.limiteUtilizacaoPercentual, esp)
   const percentualUtilizacao = capacidadeKg === null || capacidadeKg === 0 ? null : (totalKg / capacidadeKg) * 100
 
   if (capacidadeKg !== null) {
@@ -259,10 +261,13 @@ export function avaliarCenario(p: ParametrosDoCenario, ctx: ContextoDoGuindaste)
       aprovada: totalKg <= capacidadeKg,
       detalhe: `${formatarNumero(totalKg, 0)} kg de ${formatarNumero(capacidadeKg, 0)} kg`,
     })
+    const tombamento = tabelaParaTombamento(limite, esp)
     verificacoes.push({
       id: 'limite_engenheiro',
-      descricao: `Utilização ≤ limite definido pelo engenheiro (${formatarNumero(p.limiteUtilizacaoPercentual, 0)}%)`,
-      aprovada: (percentualUtilizacao ?? 0) <= p.limiteUtilizacaoPercentual + 1e-9,
+      descricao:
+        `Utilização ≤ limite definido pelo engenheiro (${formatarNumero(limite, 0)}% da tabela` +
+        (tombamento === null ? ')' : ` = ${formatarNumero(tombamento, 0)}% do tombamento)`),
+      aprovada: (percentualUtilizacao ?? 0) <= limite + 1e-9,
       detalhe: `${formatarNumero(percentualUtilizacao ?? 0, 1)}% da capacidade`,
     })
   }
@@ -293,6 +298,10 @@ export function avaliarCenario(p: ParametrosDoCenario, ctx: ContextoDoGuindaste)
 
   return {
     status: definirStatus(verificacoes, motivos, capacidadeKg),
+    riscoAcimaDaTabela:
+      percentualUtilizacao !== null &&
+      percentualUtilizacao > 100 + 1e-9 &&
+      verificacoes.some((v) => v.id === 'limite_engenheiro' && v.aprovada),
     geometria: {
       raioM: ponta.raioM,
       alturaPontaM: ponta.alturaM,
@@ -319,10 +328,17 @@ export function avaliarCenario(p: ParametrosDoCenario, ctx: ContextoDoGuindaste)
 
 function definirStatus(verificacoes: Verificacao[], motivos: string[], capacidadeKg: number | null): StatusDoCenario {
   const reprovada = (id: Verificacao['id']) => verificacoes.some((v) => v.id === id && !v.aprovada)
-  // Reprovações independentes da cobertura da tabela são definitivas.
-  if (reprovada('capacidade') || reprovada('carga_por_perna') || reprovada('altura_icamento')) return 'nok'
+  // Reprovações independentes da cobertura da tabela são definitivas. Passar do
+  // limite do engenheiro também reprova (pedido do engenheiro, 26/11/2026); acima
+  // da tabela é sempre nok, mesmo que o cliente aceite um limite maior.
+  if (
+    reprovada('capacidade') ||
+    reprovada('limite_engenheiro') ||
+    reprovada('carga_por_perna') ||
+    reprovada('altura_icamento')
+  )
+    return 'nok'
   if (motivos.length > 0 || capacidadeKg === null) return 'sem_dado'
-  if (reprovada('limite_engenheiro')) return 'atencao'
   return 'ok'
 }
 

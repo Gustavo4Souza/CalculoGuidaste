@@ -87,14 +87,14 @@ A lista de configurações viáveis é ordenada pelo **menor guindaste primeiro*
 
 ```mermaid
 flowchart TD
-    A[Avaliar cenário] --> B{Alguma reprovação definitiva?<br/>capacidade, carga por perna,<br/>altura de içamento}
+    A[Avaliar cenário] --> B{Alguma reprovação definitiva?<br/>capacidade, limite do engenheiro,<br/>carga por perna, altura de içamento}
     B -- sim --> NOK[🔴 NOK]
     B -- não --> C{Algum motivo de sem dado<br/>ou capacidade nula?}
     C -- sim --> SD[⚪ Sem dado do fabricante]
-    C -- não --> D{Passou do limite<br/>do engenheiro?}
-    D -- sim --> AT[🟠 Atenção]
-    D -- não --> OK[🟢 OK]
+    C -- não --> OK[🟢 OK]
 ```
+
+**Limite de segurança do engenheiro (26/11/2026, pedido do engenheiro da Ribas).** Passar do limite **reprova** (vermelho), não é mais "Atenção". No MD-300L o limite é editado em **% do tombamento** (a tabela da ficha já é 85% do tombamento; padrão 85%, faixa 1–100%) e guardado em % da tabela (`limiteUtilizacaoPercentual`). O cliente pode aceitar um limite **acima de 85%** por conta e risco dele: o sistema calcula, mas qualquer operação acima da tabela do fabricante **continua NOK** e ganha o aviso **"OPERAÇÃO COM RISCO — INVIÁVEL"** na tela, no medidor e na tarja do PDF. O TM-130 não informa a base de tombamento → o limite fica em % da tabela, até 100%. Lógica em `app/src/engine/limiteDeSeguranca.ts`.
 
 Uma reprovação que não depende da tabela (ex.: carga por perna estourada) é definitiva mesmo quando falta dado; por isso ela vem antes do "sem dado".
 

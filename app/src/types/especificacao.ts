@@ -123,6 +123,13 @@ export interface EspecificacaoGuindaste {
   /** Dimensões gerais (referência e relatório). Chaves livres, sempre em metros. */
   dimensoes: Record<string, ValorComFonte>
 
+  /**
+   * Base da tabela de carga: a que % do tombamento o fabricante calculou as
+   * capacidades (MD-300L: 85%, ficha). null = a ficha não informa (TM-130) —
+   * aí o limite do engenheiro não pode passar de 100% da tabela.
+   */
+  baseDaTabela: { percentualTombamento: number | null; fonte: string }
+
   /** Notas da ficha que vão para o relatório. */
   notas: string[]
 }

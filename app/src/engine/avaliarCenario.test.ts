@@ -258,10 +258,50 @@ describe('avaliarCenario — somatório e verificações (RF09/RF10/RF19/RF20/RF
     expect(r.somatorio.itens[2]).toEqual({ descricao: 'Cabo de içamento (valor manual)', massaKg: 120, origem: 'sobrescrito' })
   })
 
-  it('acima do limite do engenheiro, mas dentro da tabela → atenção', () => {
+  it('acima do limite do engenheiro, mas dentro da tabela → NOK (pedido do engenheiro, 26/11/2026)', () => {
     const r = avaliarCenario(comCarga({ limiteUtilizacaoPercentual: 70 }), MD)
     expect(r.percentualUtilizacao).toBeGreaterThan(70)
-    expect(r.status).toBe('atencao')
+    expect(r.percentualUtilizacao).toBeLessThan(100)
+    expect(r.status).toBe('nok')
+    expect(r.riscoAcimaDaTabela).toBe(false)
+    expect(r.verificacoes.find((v) => v.id === 'limite_engenheiro')?.descricao).toContain('do tombamento')
+  })
+
+  /** Carga que leva a utilização a `alvo`% da tabela (mesma configuração de comCarga). */
+  function comUtilizacao(alvo: number, limite: number): ParametrosDoCenario {
+    const p = comCarga({ limiteUtilizacaoPercentual: limite })
+    const base = avaliarCenario(p, MD)
+    const outrosKg = base.somatorio.totalKg - p.carga.pesoKg
+    p.carga.pesoKg = (base.capacidade.capacidadeKg! * alvo) / 100 - outrosKg
+    return p
+  }
+
+  it('cliente aceita limite acima da tabela: dentro dele → continua NOK, mas marcada como operação com risco', () => {
+    // 110% da tabela = 93,5% do tombamento no MD-300L (tabela a 85%)
+    const r = avaliarCenario(comUtilizacao(105, 110), MD)
+    expect(r.percentualUtilizacao).toBeCloseTo(105, 6)
+    expect(r.status).toBe('nok')
+    expect(r.riscoAcimaDaTabela).toBe(true)
+    expect(r.verificacoes.find((v) => v.id === 'capacidade')?.aprovada).toBe(false)
+    expect(r.verificacoes.find((v) => v.id === 'limite_engenheiro')?.aprovada).toBe(true)
+  })
+
+  it('acima até do limite aceito pelo cliente → NOK sem o selo de risco aceito', () => {
+    const r = avaliarCenario(comUtilizacao(112, 110), MD)
+    expect(r.status).toBe('nok')
+    expect(r.riscoAcimaDaTabela).toBe(false)
+  })
+
+  it('limite acima da tabela não muda nada dentro da tabela', () => {
+    const r = avaliarCenario(comUtilizacao(90, 110), MD)
+    expect(r.status).toBe('ok')
+    expect(r.riscoAcimaDaTabela).toBe(false)
+  })
+
+  it('o limite não passa do tombamento (MD-300L: 100/85 da tabela)', () => {
+    const r = avaliarCenario(comUtilizacao(50, 500), MD)
+    const v = r.verificacoes.find((x) => x.id === 'limite_engenheiro')!
+    expect(v.descricao).toContain('118% da tabela = 100% do tombamento')
   })
 
   it('somatório acima da capacidade da tabela → NOK', () => {
